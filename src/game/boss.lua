@@ -20,7 +20,7 @@ function Boss.new(world, id, diff)
   self.id, self.bdef = id, d
   self.def = {spr = d.spr, cost = 10, arch = "boss", shards = d.shards}
   self.world = world
-  self.x, self.y = 640, 210
+  self.x, self.y = 640, 290
   self.r = d.r
   self.hp = d.hp * (0.6 + 0.4 * diff.hp) * 1.0
   self.maxhp = self.hp

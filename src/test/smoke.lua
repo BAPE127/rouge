@@ -112,6 +112,12 @@ local function scenario()
         for _, e in ipairs(sc.world.enemies) do if not e.dead then mn = math.min(mn, e.hp) end end
         local mx_, my_ = I.move() log(string.format("pos=%.0f,%.0f mv=%.2f,%.2f a=%s near=%s exitOpen=%s haz=%s st=%s", p.x, p.y, mx_, my_, tostring(I.down("attack")), tostring(sc.near and sc.near.label), tostring(State.top().exitOpen), tostring(sc.world:inHazard(p.x,p.y)), (function() local k={} for n in pairs(p.status_) do k[#k+1]=n end return table.concat(k,",") end)())) log(string.format("t=%d hp=%.0f state=%s combo=%s enemies=%d minhp=%.0f ult=%.0f", t, p.hp, tostring(p.state), tostring(p.comboIdx), #sc.world.enemies, mn, p.ultMeter))
       end
+      if os.getenv("RB_GOD") then
+        local rs = State.top()
+        if rs and rs.sc then rs.sc.world.noDamage = true rs.run.dmgMul = tonumber(os.getenv("RB_GOD")) or 3
+          if rs.boss and math.floor(t) ~= math.floor(t - dt) then log(string.format("boss phase=%d hp=%.0f/%.0f atk=%s invuln=%s", rs.boss.phase, rs.boss.hp, rs.boss.maxhp, tostring(rs.boss.lastAtk), tostring(rs.boss.invuln))) end
+        end
+      end
       if topIs("choice") then I.inject("a", true) wait(0.1) I.injectClear() end
       local s = State.top()
       if s and s.name == "summary" then log("summary reached", s.kind) break end
