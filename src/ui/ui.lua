@@ -57,7 +57,7 @@ function UI.prompts(list, y)
   local f = A.font(22)
   local items = {}
   for _, p in ipairs(list) do
-    local k = ACTIONS[p[1]] and I.label(p[1]) or p[1]
+    local k = ACTIONS[p[1]] and I.label(p[1]) or (p[1] == "A" and I.confirmLabel()) or (p[1] == "B" and I.backLabel()) or p[1]
     local w = 34 + f:getWidth(k) + 10 + f:getWidth(p[2]) + 34
     items[#items + 1] = {k, p[2], w} total = total + w
   end

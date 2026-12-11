@@ -106,15 +106,16 @@ function S:draw()
   local cur = save.data.class
   if self.tab == "class" then
     local list = {}
-    for i, id in ipairs(Classes.order) do list[i] = {label = Classes[id].name, value = (cur == id) and "ACTIVE" or (save.data.classUnlocked[id] and "" or "LOCKED"), vcolor = UI.green, disabled = not save.data.classUnlocked[id]} end
+    for i, id in ipairs(Classes.order) do list[i] = {label = Classes[id].name, value = (cur == id) and "ACTIVE" or (save.data.classUnlocked[id] and "" or "LOCKED"), vcolor = save.data.classUnlocked[id] and UI.green or UI.red, disabled = not save.data.classUnlocked[id]} end
     UI.drawList(list, self.menu, 60, 100, 440, 66, 28)
     local id = Classes.order[self.menu.sel]
     local c = Classes[id]
     UI.panel(540, 100, 680, 540, {color = c.color})
     lg.setBlendMode("add") lg.setColor(c.color[1], c.color[2], c.color[3], 0.3) A.drawC("glow", 760, 340, 0, 4, 3) lg.setBlendMode("alpha") lg.setColor(1, 1, 1, 1)
     Puppet.draw(c.rig, 760, 390, {t = self.t, state = (math.floor(self.t / 3) % 2 == 0) and "idle" or "victory", sc = 2.6, face = 1, speed = 0})
-    UI.text(c.name, 960, 120, 32, c.color, "left", 250, "fancy")
+    UI.text(c.name, 950, 124, 26, c.color, "left", 265, "fancy")
     UI.text(c.desc, 960, 180, 20, UI.white, "left", 250)
+    if not save.data.classUnlocked[id] then UI.text("LOCKED - " .. (c.unlockHint or ""), 960, 505, 19, UI.red, "left", 250) end
     UI.text(c.passive, 960, 360, 20, {1, 0.9, 0.6}, "left", 250)
     UI.text("Weapon: " .. Weapons[save.data.weaponChoice[id] or c.weapon].short, 570, 560, 22, UI.dim)
     UI.text("Ultimate: " .. Ults.def[save.data.ultChoice[id] or c.ult].name, 570, 590, 22, UI.dim)

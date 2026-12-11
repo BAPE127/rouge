@@ -30,7 +30,8 @@
   - Map layout was hidden behind the info panel; node spacing tightened.
 - Bot scenarios pass without Lua errors: every class, all 7 weapons, all 5 regions (combat, elite, boss), shops/shrines/treasure,
   all 12 ultimates, all menus, a controller-only title → hub → gate → map → room walkthrough, and a 36-enemy stress scene.
-- All five bosses were fought through multiple phases with a god-mode bot; the Grove boss was killed and the region-clear screen reached.
+- All five bosses were fought through their phases with an invulnerable-player bot (`RB_GOD=1`, which only removes incoming damage; it does not boost player damage). The Grove boss was killed (~70 s with a crude bot) and the region-clear screen reached; later bosses were not killed in testing.
+- Review follow-up: added two unlockable classes (Tempest, Vanguard), per-region hazard effects, victory pose, A/B swap setting, softened boss/enemy HP scaling (boss HP now scales at 25 % of the enemy curve), map prompt fix, asset-audit test.
 
 ## Stage 8 – Deployment
 - Packaging script produces `dist/runeborn.zip` (launcher, port.json, gptk, `runeborn.love`, README, font licences).
@@ -39,5 +40,5 @@
 ## Known issues / not done
 - No hardware testing; performance on the A133 unmeasured; PortMaster launcher follows other LÖVE ports but is unverified.
 - Audio not auditioned. Balance not play-tested. Boss hit points scale steeply at high depth and need tuning.
-- No additional unlockable classes. Hazard tiles share one damage rule across regions.
+- Balance numbers (especially late-region boss HP) are unverified; they were softened after review but never play-tested.
 - Ultimates are per-class selections rather than per-weapon.

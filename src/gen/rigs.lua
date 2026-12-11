@@ -4,6 +4,8 @@ return {
   ['p_runeblade']={neck=39,sx=11,sy=31,hip=7,size=1,tail=true,extra=nil},
   ['p_shadowstalker']={neck=39,sx=11,sy=31,hip=7,size=0.95,tail=true,extra=nil},
   ['p_warden']={neck=37,sx=17,sy=30,hip=11,size=1.15,tail=false,extra=nil},
+  ['p_tempest']={neck=39,sx=9,sy=31,hip=6,size=0.95,tail=false,extra=nil},
+  ['p_vanguard']={neck=39,sx=11,sy=31,hip=7,size=1.05,tail=false,extra=nil},
   ['thornling']={neck=34,sx=12,sy=26,hip=9,size=0.72,tail=false,extra=nil},
   ['gnashhare']={neck=36,sx=12,sy=27,hip=8,size=0.7,tail=true,extra=nil},
   ['sporespitter']={neck=34,sx=12,sy=26,hip=9,size=0.78,tail=false,extra=nil},

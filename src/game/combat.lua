@@ -35,6 +35,7 @@ function C.hit(world, e, info)
   end
   -- multipliers
   local mul = 1 + st.dmg
+  if (p.momentumT or 0) > 0 then mul = mul * 1.3 end
   if kind == "spell" or info.magic or p.weapon.magic then mul = mul + st.magic * ((kind == "spell" or info.magic) and 1 or 0.5) end
   if kind == "ult" then mul = mul * (1 + st.ultDmg) * (info.ultMul or 1) end
   if kind == "special" or kind == "melee" or kind == "proj" then mul = mul * (info.mulBonus or 1) end
@@ -142,7 +143,7 @@ function C.kill(world, e, info)
   if e.boss then FX.slowmo(0.25, 1.2) FX.shake(12, 0.8) FX.flash({1, 1, 1}, 0.6, 1.5) end
   if p then
     p.run.kills = p.run.kills + 1
-    p:addUlt(e.boss and 30 or (e.elite and 8 or 3.5), true)
+    p:addUlt((e.boss and 30 or (e.elite and 8 or 3.5)) + (p.cls.killUlt or 0), true)
     p:fire("onKill", {target = e, info = info})
     local save = require("src.core.save")
     save.data.stats.kills = save.data.stats.kills + 1
@@ -194,8 +195,14 @@ end
 function C.hazardHit(world, p)
   local reg = world.region
   local mul = (world.run and world.run.dmgMul or 1)
-  if reg == "frozen" then p:status("chill", 1.5) end
-  C.hurtPlayer(world, p, 7 * mul, {attack = false, kb = 0, element = "fire"})
+  -- each region's hazard has its own flavour
+  local dmg, el = 7, "fire"
+  if reg == "frozen" then p:status("chill", 1.5) el = "ice"                       -- frost: slows you
+  elseif reg == "grove" then p:status("chill", 1.0) dmg = 6 el = "nature"          -- thorns: tangle (slow)
+  elseif reg == "cathedral" then dmg = 10 FX.ring(p.x, p.y, 8, 70, 0.3, {1, 0.9, 0.5}, true) el = "light"  -- smiting glyph: bigger hit
+  elseif reg == "ashen" then dmg = 9 FX.burst(p.x, p.y - 10, 8, {color = {1, 0.5, 0.1}, s0 = 16, s1 = 3, gy = -80})  -- lava: burns hot
+  elseif reg == "abyss" then p.ultMeter = math.max(0, p.ultMeter - 10) dmg = 6 el = "shadow" end -- void: drains ultimate energy
+  C.hurtPlayer(world, p, dmg * mul, {attack = false, kb = 0, element = el})
 end
 
 -- ============ projectiles ============

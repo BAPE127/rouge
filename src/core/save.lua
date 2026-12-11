@@ -32,7 +32,7 @@ S.defaults = defaults
 local function defaultSettings()
   return {
     master = 0.8, music = 0.6, sfx = 0.9, damageNumbers = true, screenShake = 1.0, hitstop = true, particles = 2, -- 1 low 2 med 3 high
-    showFps = false, binds = {}, flash = true,
+    showFps = false, binds = {}, flash = true, swapAB = false,
   }
 end
 S.defaultSettings = defaultSettings

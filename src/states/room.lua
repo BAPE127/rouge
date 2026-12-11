@@ -139,6 +139,7 @@ function R:onCleared()
   AU.setCombat(false)
   FX.flash({1, 1, 1}, 0.15, 3)
   self.exitOpen = true
+  p.victoryT = 1.4
   run.stats.rooms = run.stats.rooms + 1
   local rk = self.rewardKind
   if self.kind == "elite" then
@@ -181,14 +182,20 @@ function R:bossDead(b)
     run.unlocked[#run.unlocked + 1] = "New region: " .. Enemies.region[nextId].name
   end
   -- class/ultimate/rune unlock rewards on milestone bosses
-  local unlocks = {stag = {rune = "shadow"}, seraphine = {rune = "arcane"}, vulkar = {rune = "celestial"}, rime = {rune = "nature"}}
+  local unlocks = {stag = {rune = "shadow"}, seraphine = {rune = "arcane", class = "tempest"}, vulkar = {rune = "celestial", class = "vanguard"}, rime = {rune = "nature"}}
   local u = unlocks[id]
+  if u and u.class and not save.data.classUnlocked[u.class] then
+    save.data.classUnlocked[u.class] = true
+    run.unlocked = run.unlocked or {}
+    run.unlocked[#run.unlocked + 1] = "Class unlocked: " .. require("src.data.classes")[u.class].name
+  end
   if u and u.rune and not save.data.runeUnlocked[u.rune] then
     save.data.runeUnlocked[u.rune] = true
     run.unlocked = run.unlocked or {}
     run.unlocked[#run.unlocked + 1] = "Rune unlocked: " .. require("src.data.runes").def[u.rune].name
   end
   run.hp = self.player.hp
+  self.player.victoryT = 2.5
   save.save()
   self.endT = 0
   self.exitOpen = false

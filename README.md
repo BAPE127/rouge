@@ -9,7 +9,8 @@ Written in Lua for the LÖVE 11.5 runtime that PortMaster already ships.
 
 ## Features
 
-* 4 classes (Reaper, Runeblade, Shadowstalker, Warden), each with its own stats, passive, starting weapon and ultimate.
+* 6 classes: Reaper, Runeblade, Shadowstalker and Warden from the start; The Tempest (staff) unlocks by defeating Mother Seraphine and
+  The Vanguard (spear) by defeating Vulkar. Each has its own stats, passive, starting weapon and ultimate.
 * 7 weapon classes (sword, greatsword, daggers, axe, spear, scythe, arcane staff), each with its own combo, charge attack,
   special, dodge profile and enhancement paths.
 * 12 runic ultimates with ritual casting sequences (rotating glyph circles, runes lighting in sequence, converging energy,
@@ -35,11 +36,12 @@ Written in Lua for the LÖVE 11.5 runtime that PortMaster already ships.
 | L1 | Quick potion | Previous tab |
 | R1 | Interact | Next tab |
 | START | Pause | |
-| SELECT | Equipment screen | |
+| SELECT | Equipment screen (also on the map) | |
 | SELECT + START (hold) | Quit game | |
 
-All gameplay buttons can be remapped in **Settings → Remap Controls**. If the face buttons feel swapped on your firmware
-(SDL reports Nintendo-style layouts differently between CFWs), remap there.
+All gameplay buttons can be remapped in **Settings → Remap Controls**. Menu confirm/back follow A/B; if the face buttons are
+swapped on your firmware (SDL reports Nintendo-style layouts differently between CFWs), turn on **Settings → Swap A/B in menus**
+and remap the in-game actions.
 
 ## Installation (PortMaster, TrimUI Smart Pro S)
 
@@ -49,8 +51,8 @@ All gameplay buttons can be remapped in **Settings → Remap Controls**. If the 
 3. Restart the front end, open the **Ports** list and launch **Runeborn**.
 4. On first launch PortMaster downloads the `love_11.5` runtime if it is missing (needs a network connection once).
 
-Saves and settings are written to `runeborn/conf/` (`save.dat`, `settings.dat`, with `.bak` copies). Deleting that folder
-resets the game.
+Saves and settings are written under `runeborn/conf/love/runeborn/` (`save.dat`, `settings.dat`, with `.bak` copies; LÖVE
+places its save directory below `$XDG_DATA_HOME/love/<identity>`). Deleting that folder resets the game.
 
 ## Running from source (desktop)
 
@@ -80,7 +82,7 @@ python3 tools/audio/gen_audio.py
 | Syntax check, scripted bot runs of every class, weapon, region, boss and ultimate | Tested |
 | Stress scene (36 enemies + ultimates), desktop software renderer | ~15 ms average frame |
 | PortMaster launcher modelled on existing LÖVE ports | **Not tested on a device** |
-| Performance on the Allwinner A133 / Mali GPU | **Not measured** |
+| Performance on the device's own SoC/GPU | **Not measured** (the stress figure above is a desktop CPU with software GL and does not predict the handheld) |
 | Controller mapping on real TrimUI firmware | **Not tested** (remap screen provided) |
 | Music and sound by ear | **Not listened to** (procedurally synthesised; verified only to load and play) |
 

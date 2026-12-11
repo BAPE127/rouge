@@ -30,6 +30,7 @@ function S:build()
     {label = "Screen Flashes", get = function() return onoff(st.flash) end, adj = function(d) st.flash = not st.flash end},
     {label = "Particle Detail", get = function() return ({"Low", "Medium", "High"})[st.particles] end, adj = function(d) st.particles = math.max(1, math.min(3, st.particles + d)) end},
     {label = "Show FPS", get = function() return onoff(st.showFps) end, adj = function(d) st.showFps = not st.showFps end},
+    {label = "Swap A/B in menus", get = function() return onoff(st.swapAB) end, adj = function(d) st.swapAB = not st.swapAB end},
     {label = "Remap Controls...", act = function() self.page = "binds" self.menu = UI.menu(#I.actionOrder + 1, 1) end},
     {label = "Back", act = function() State.pop() end},
   }

@@ -7,7 +7,7 @@
 * PortMaster ships a `love_11.5` runtime for aarch64 handhelds (see `port/Runeborn.sh`, modelled on existing LÖVE ports), so the
   game ships as a single ~4.7 MB `.love` archive and needs no native binaries from us. Lua is architecture-independent, so
   nothing in the game is tied to x86.
-* Godot was not available in the build environment and a Godot 4 export for the TrimUI's Mali GPU / GLES driver would have
+* Godot was not available in the build environment and a Godot 4 export for the TrimUI's GLES driver would have
   been unverifiable here. LÖVE 11.5 renders with plain OpenGL ES 2-compatible calls (sprite batches, canvases).
 * Desktop success does not prove TrimUI compatibility. The risk areas are called out in `README.md` ("Hardware status").
 
@@ -81,11 +81,11 @@ exit. Difficulty scales through `Run:diff()` (health and damage per depth); loot
 ## Persistence
 
 `save.lua` serialises plain Lua tables with `util.serialize` to `save.dat` and `settings.dat` (previous version kept as
-`.bak`, writes go through a `.tmp` file). `XDG_DATA_HOME` is pointed at `runeborn/conf` by the launcher.
+`.bak`, writes go through a `.tmp` file). The launcher points `XDG_DATA_HOME` at `runeborn/conf`, so LÖVE writes to `runeborn/conf/love/runeborn/`.
 
 ## Testing
 
 `RUNEBORN_TEST=smoke RB_SCENARIO=<name> love .` runs `src/test/smoke.lua`: a coroutine-driven bot that injects gamepad
 input through `input.inject`, captures screenshots and fails (exit 1) on any Lua error. Scenarios: `boot`, `flow`
 (title → hub → gate → map → room using only controller input), `run:<class>:<region>:<type>:<seconds>`, `ult:<id>`,
-`menus`, `stress`. Environment switches: `RB_GOD=<dmg mult>` (no damage taken), `RB_WEAPON=<kind>`, `RB_OUT=<dir>`.
+`menus`, `stress`. Also `assets` (verifies every class/enemy/boss rig, ultimate glyph set and weapon sprite exists) and `classes`. Environment switches: `RB_GOD=1` (player takes no damage; it does NOT boost player damage), `RB_WEAPON=<kind>`, `RB_OUT=<dir>`.

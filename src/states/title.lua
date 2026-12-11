@@ -41,11 +41,11 @@ function T:draw()
   -- heroes
   for i, id in ipairs(Classes.order) do
     local c = Classes[id]
-    local x = 220 + (i - 1) * 280
+    local x = 150 + (i - 1) * 196
     lg.setBlendMode("add") lg.setColor(c.color[1], c.color[2], c.color[3], 0.25) A.drawC("glow", x, 540, 0, 3, 2) lg.setBlendMode("alpha")
     lg.setColor(1, 1, 1, 1)
     A.drawC("shadow", x, 600, 0, 1.4, 0.6)
-    Puppet.draw(c.rig, x, 600, {face = (i % 2 == 0) and -1 or 1, t = self.t + i, state = "idle", speed = 0, sc = 1.5})
+    Puppet.draw(c.rig, x, 600, {face = (i % 2 == 0) and -1 or 1, t = self.t + i, state = "idle", speed = 0, sc = 1.3})
   end
   local bob = math.sin(self.t * 1.5) * 4
   UI.title("RUNEBORN", 0, 70 + bob, 120, {1, 0.82, 0.4})
@@ -53,7 +53,7 @@ function T:draw()
   if self.confirm then
     UI.panel(380, 280, 520, 160)
     UI.text("Erase ALL progress and start over?", 380, 300, 28, UI.red, "center", 520)
-    UI.text("A: erase     B: cancel", 380, 370, 26, UI.white, "center", 520)
+    UI.text(I.confirmLabel() .. ": erase     " .. I.backLabel() .. ": cancel", 380, 370, 26, UI.white, "center", 520)
   else
     UI.drawList(self.opts, self.menu, 470, 270, 340, 56, 28)
   end

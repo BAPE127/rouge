@@ -99,7 +99,7 @@ function Run:setDepth(layer)
 end
 function Run:diff()
   local d = self.depth
-  return {hp = 1 + d * 0.14 + d * d * 0.0025, dmg = 1 + d * 0.065}
+  return {hp = 1 + d * 0.12 + d * d * 0.0012, dmg = 1 + d * 0.055}
 end
 
 function Run:addCoins(n) self.coins = self.coins + n end

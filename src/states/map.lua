@@ -43,7 +43,7 @@ function M:update(dt)
     AU.sfx("menu_select", 0.8)
     State.switch("room", self.run, node)
   end
-  if I.btnPressed("back") or I.pressed("map") then State.push("gear", self.run, {inRun = true}) end
+  if I.btnPressed("back") then State.push("gear", self.run, {inRun = true}) end
   if I.btnPressed("start") then State.push("pause", self.run, nil) end
 end
 
@@ -104,7 +104,7 @@ function M:draw()
   UI.text("Room " .. node.layer .. " of " .. (#layers), 860, 500, 20, UI.dim, "center", 360)
   -- run summary
   UI.text(string.format("Coins %d   Shards %d   Potions %d", self.run.coins, self.run.shards, self.run.potions), 0, 640, 24, UI.gold, "center", 1280)
-  UI.prompts({{"A", "Enter"}, {"B", "Equipment"}, {"START", "Pause"}})
+  UI.prompts({{"A", "Enter"}, {"SELECT", "Equipment"}, {"START", "Pause"}})
 end
 
 return M

@@ -40,11 +40,11 @@ shrines, treasure rooms, elites, 5 bosses, permanent upgrades (11), difficulty s
 
 ## Classes
 - ✅ Reaper, Runeblade, Shadowstalker, Warden (distinct stats, passive, weapon, ultimate)
-- ❌ Additional unlockable classes (only the four requested ones exist; all four are unlocked from the start)
+- ✅ Unlockable: The Tempest (staff; boss unlock: Mother Seraphine; faster specials, ult on kill) and The Vanguard (spear; boss unlock: Vulkar; Momentum damage buff after dodging)
 
 ## Content
 - ✅ 5 regions with distinct tilesets, enemy pools, music, boss
-- 🟡 Region hazards: tiles are themed per region (thorns/smite/lava/frost/void art) but all use the same damage-tick rule
+- ✅ Region hazards: themed tiles with their own effect (grove: tangle/slow, cathedral: heavy smite, ashen: scorch, frozen: chill, abyss: drains ultimate energy)
 - 🟡 Room layouts: 10 handcrafted combat layouts + 1 boss arena + safe room are shared by all regions
 - ✅ 26 enemies (all requested archetypes) + dummy, 6 elite modifiers
 - ✅ 5 bosses with 3 phases each, telegraphs, minions, invulnerable chants, lasers, enrage, unique rewards/unlocks
@@ -56,7 +56,7 @@ dungeon gate, lore/chronicle, training dummies with DPS read-out.
 ## Art 🟡
 - ✅ Original procedurally generated pixel-art puppets with idle/walk/attack/cast/hurt/dodge/windup/victory/stagger/death poses
 - 🟡 Animation is skeletal/procedural (squash, swing, lean), not frame-by-frame hand animation
-- 🟡 Victory pose exists (class screen) but no dedicated end-of-run victory cutscene
+- 🟡 Victory pose plays after clearing a room / boss and on the class screen; no end-of-run cutscene
 
 ## Audio 🟡
 Procedurally synthesised SFX (~80), per-region ambient + combat music layers, 5 boss themes, hub and title themes.

@@ -45,7 +45,9 @@ function love.update(dt)
   I.update(dt)
   AU.update(dt)
   if M.harness and M.harness.update then M.harness.update(dt, M) end
+  local t0 = os.clock()
   State.update(dt)
+  if M.harness and M.harness.updMs then M.harness.updMs = M.harness.updMs + (os.clock() - t0) * 1000 M.harness.updN = M.harness.updN + 1 end
   -- hold SELECT+START to quit (gptokeyb also provides a hotkey quit)
   if I.btn("start") and I.btn("back") then
     quitHold = quitHold + dt

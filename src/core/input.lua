@@ -159,8 +159,12 @@ function I.consume(action) pressedBuf[action] = nil end
 function I.btn(b) return cur[b] or false end
 function I.btnPressed(b) return (cur[b] and not prev[b]) or false end
 function I.menu(dir) return I.menuDir == dir end  -- "dpup"...
-function I.confirm() return I.btnPressed("a") end
-function I.back() return I.btnPressed("b") end
+local function swapped() return save.settings.swapAB end
+function I.confirm() return I.btnPressed(swapped() and "b" or "a") end
+function I.back() return I.btnPressed(swapped() and "a" or "b") end
+-- label of the physical button currently acting as confirm/back (for prompts)
+function I.confirmLabel() return swapped() and "B" or "A" end
+function I.backLabel() return swapped() and "A" or "B" end
 function I.anyPressed() for _, n in ipairs(ALL) do if cur[n] and not prev[n] then return n end end end
 function I.clearBuffer() pressedBuf = {} end
 

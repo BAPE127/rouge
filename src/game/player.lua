@@ -213,6 +213,7 @@ function P:tryDodge()
   input.consume("dodge")
   local cls = self.run.class
   if cls == "runeblade" then self:addUlt(2, true) end
+  if self.cls.momentum then self.momentumT = self.cls.momentum FX.number(self.x, self.y - 70, "MOMENTUM", {1, 0.6, 0.4}) end
   self:fire("onDodge", {x = self.x, y = self.y, ang = a})
   if self.st.f.dgBlink then self.blinkHit = {} end
   return true
@@ -273,7 +274,14 @@ function P:update(dt)
   if self.inv > 0 then self.inv = self.inv - dt end
   if self.hurtT > 0 then self.hurtT = self.hurtT - dt end
   if (self.ultInv or 0) > 0 then self.ultInv = self.ultInv - dt end
-  if (self.specialCd or 0) > 0 then self.specialCd = self.specialCd - dt end
+  if (self.specialCd or 0) > 0 then self.specialCd = self.specialCd - dt * (1 + (self.cls.specialHaste or 0)) end
+  if (self.momentumT or 0) > 0 then self.momentumT = self.momentumT - dt end
+  if (self.victoryT or 0) > 0 then
+    self.victoryT = self.victoryT - dt
+    local mx_, my_ = input.move()
+    if math.abs(mx_) + math.abs(my_) > 0.3 or input.down("attack") or input.down("dodge") then self.victoryT = 0 end
+    self.victory = self.victoryT > 0
+  end
   if (self.perfectBuff or 0) > 0 then self.perfectBuff = self.perfectBuff - dt end
   for k, v in pairs(self.status_) do self.status_[k] = v - dt if self.status_[k] <= 0 then self.status_[k] = nil end end
   -- dodge charge regen

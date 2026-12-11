@@ -79,7 +79,30 @@ local function scenario()
   local Run = require("src.game.run")
   local D = require("src.game.dungeon")
   local Enemies = require("src.data.enemies")
-  if kind == "boot" then
+  if kind == "classes" then
+    local run = Run.new("runeblade", "grove", {hub = true}) run.hub = true
+    State.switch("title") wait(0.3) shot("title6") wait(0.3)
+    State.push("select", run, {hub = true, tab = "class"}) wait(0.4)
+    for i = 1, 4 do I.inject("dpdown", true) wait(0.1) I.injectClear() wait(0.25) end
+    wait(0.5) shot("class5")
+    I.inject("dpdown", true) wait(0.1) I.injectClear() wait(0.6) shot("class6")
+    log("classes ok")
+  elseif kind == "assets" then
+    State.switch("title")
+    -- every class rig / enemy / boss sprite must exist in the rig table, every ult must have glyph layers
+    local Classes = require("src.data.classes")
+    local Ults = require("src.data.ults")
+    local bad = 0
+    local function need(id, what) if not A.rigs[id] then log("MISSING RIG " .. what .. " " .. tostring(id)) bad = bad + 1 end end
+    for _, id in ipairs(Classes.order) do need(Classes[id].rig, "class " .. id) end
+    for id, d in pairs(Enemies.def) do need(d.spr, "enemy " .. id) end
+    for id, d in pairs(Enemies.boss) do need(d.spr, "boss " .. id) end
+    for _, id in ipairs(Ults.order) do for _, l in ipairs({"a", "b"}) do if not A.has("ug." .. id .. "." .. l) then log("MISSING GLYPH " .. id .. l) bad = bad + 1 end end end
+    local Weapons = require("src.data.weapons")
+    for id, w in pairs(Weapons) do if type(w) == "table" and w.spr and not A.has(w.spr) then log("MISSING WEAPON SPRITE " .. id) bad = bad + 1 end end
+    log("asset audit: " .. bad .. " problems")
+    if bad > 0 then os.exit(1) end
+  elseif kind == "boot" then
     State.switch("title")
     wait(1) shot("title")
     wait(0.3)
@@ -132,7 +155,7 @@ local function scenario()
       end
       if os.getenv("RB_GOD") then
         local rs = State.top()
-        if rs and rs.sc then rs.sc.world.noDamage = true rs.run.dmgMul = tonumber(os.getenv("RB_GOD")) or 3
+        if rs and rs.sc then rs.sc.world.noDamage = true 
           if rs.boss and math.floor(t) ~= math.floor(t - dt) then log(string.format("boss phase=%d hp=%.0f/%.0f atk=%s invuln=%s", rs.boss.phase, rs.boss.hp, rs.boss.maxhp, tostring(rs.boss.lastAtk), tostring(rs.boss.invuln))) end
         end
       end
@@ -230,8 +253,7 @@ local function scenario()
       local p = s.sc.player
       p.ultMeter = 100 p.hp = p.maxhp
     end
-    local st = love.graphics.getStats()
-    log(string.format("stress: avg frame %.1f ms, worst %.1f ms, draws %d, enemies left %d, particles %d, fxs %d", sum / frames * 1000, worst * 1000, st.drawcalls, #s.sc.world.enemies, #FX.parts, #FX.fxs))
+    log(string.format("stress: avg frame %.1f ms, worst %.1f ms, update cpu avg %.2f ms, draw calls (last frame) %d, enemies left %d, particles %d, fxs %d", sum / frames * 1000, worst * 1000, H.updMs / math.max(1, H.updN), H.lastDraws or -1, #s.sc.world.enemies, #FX.parts, #FX.fxs))
     shot("stress")
     wait(0.3)
   end
@@ -248,6 +270,7 @@ function H.start(M)
 end
 
 local startDelay = 0
+H.updMs, H.updN = 0, 0
 function H.update(dt, M)
   if not co or coroutine.status(co) == "dead" then return end
   if botOn then bot(dt) end
@@ -256,6 +279,7 @@ function H.update(dt, M)
 end
 
 function H.afterDraw(M)
+  H.lastDraws = love.graphics.getStats().drawcalls
   if shotPending then
     local name = string.format("%s/%02d_%s.png", outDir, shotN, shotPending)
     shotPending = nil

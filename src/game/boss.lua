@@ -22,7 +22,7 @@ function Boss.new(world, id, diff)
   self.world = world
   self.x, self.y = 640, 290
   self.r = d.r
-  self.hp = d.hp * (0.6 + 0.4 * diff.hp) * 1.0
+  self.hp = d.hp * (1 + (diff.hp - 1) * 0.25)
   self.maxhp = self.hp
   self.dmg = d.dmg * diff.dmg
   self.speed = d.speed
