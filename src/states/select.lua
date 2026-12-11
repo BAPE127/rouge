@@ -108,7 +108,7 @@ function S:draw()
     if on then lg.setColor(1, 0.85, 0.4, 1) lg.rectangle("fill", x + 30, 66, 140, 3) end
     x = x + 190
   end
-  UI.text("L1 / R1", 240, 30, 18, UI.dim)
+  UI.text("L1 / R1", 40, 30, 18, UI.dim)
   A.drawC("icon.shard", 1090, 44, 0, 0.5, 0.5)
   UI.text(tostring(save.data.shards), 1115, 28, 28, {0.8, 0.6, 1})
   local cur = save.data.class
@@ -152,8 +152,8 @@ function S:draw()
         local sel = idx == self.menu.sel
         local x0 = 250 + (k - 1) * 330
         local learned = Evolution.has(sk.id)
-        lg.setColor(sel and 0.5 or 0, sel and 0.3 or 0, sel and 0.8 or 0, sel and 0.5 or 0.35) lg.rectangle("fill", x0, y0, 320, rowH - 6, 6, 6)
-        if sel then lg.setColor(1, 0.85, 0.45, 1) lg.setLineWidth(2) lg.rectangle("line", x0, y0, 320, rowH - 6, 6, 6) lg.setLineWidth(1) end
+        lg.setColor(sel and 0.5 or 0, sel and 0.3 or 0, sel and 0.8 or 0, sel and 0.5 or 0.35) lg.rectangle("fill", x0, y0, 320, rowH - 6)
+        if sel then lg.setColor(1, 0.85, 0.45, 1) lg.setLineWidth(2) lg.rectangle("line", x0, y0, 320, rowH - 6) lg.setLineWidth(1) end
         UI.text(sk.name, x0 + 10, y0 + 7, 19, learned and UI.gold or (funlocked and UI.white or UI.dim), "left", 220)
         UI.text(learned and "LEARNED" or (sk.cost .. " pt"), x0, y0 + 7, 17, learned and UI.green or UI.dim, "right", 310)
       end

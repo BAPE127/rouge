@@ -42,14 +42,19 @@ function A.drawC(name, x, y, r, sx, sy)
   lg.draw(q[1], q[2], x, y, r or 0, sx * 2, (sy or sx) * 2, q[5] / 2, q[6] / 2)
 end
 
-local FONT_FILES = {title = "assets/fonts/CinzelDecorative-Bold.ttf", fancy = "assets/fonts/MedievalSharp.ttf", ui = "assets/fonts/Almendra-Bold.ttf"}
+-- Pixel fonts (SIL OFL): VT323 for text, Silkscreen for headings. Rendered with "mono" hinting (no anti-aliasing) at multiples of 8
+-- so every glyph pixel lands on the pixel grid. Callers keep passing the old "visual" sizes; they are mapped here.
+local FONT_FILES = {title = "assets/fonts/Silkscreen-Bold.ttf", fancy = "assets/fonts/Silkscreen-Bold.ttf", ui = "assets/fonts/VT323-Regular.ttf"}
+local FONT_MUL = {title = 0.72, fancy = 0.62, ui = 1.3}
+local function snap8(v, lo) return math.max(lo, math.floor(v / 8 + 0.5) * 8) end
 function A.font(size, kind)
   kind = kind or "ui"
-  local key = kind .. size
+  local px = snap8(size * FONT_MUL[kind], kind == "ui" and 16 or 8)
+  local key = kind .. px
   local f = A.fonts[key]
   if not f then
-    f = lg.newFont(FONT_FILES[kind], size)
-    f:setFilter("linear", "linear")
+    f = lg.newFont(FONT_FILES[kind], px, "mono")
+    f:setFilter("nearest", "nearest")
     A.fonts[key] = f
   end
   return f

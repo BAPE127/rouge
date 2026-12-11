@@ -55,7 +55,7 @@ function C:draw()
     end
     local yy = y - (sel and 12 or 0)
     UI.panel(x, yy, cw, ch, {color = col, alpha = sel and 0.98 or 0.85})
-    if sel then lg.setBlendMode("add") lg.setColor(col[1], col[2], col[3], 0.25) lg.rectangle("fill", x, yy, cw, ch, 10, 10) lg.setBlendMode("alpha") end
+    if sel then lg.setBlendMode("add") lg.setColor(col[1], col[2], col[3], 0.25) lg.rectangle("fill", x, yy, cw, ch) lg.setBlendMode("alpha") end
     lg.setColor(1, 1, 1, 1)
     lg.setBlendMode("add") lg.setColor(col[1], col[2], col[3], 0.5) A.drawC("glow", x + cw / 2, yy + 100, 0, 1.6, 1.6) lg.setBlendMode("alpha") lg.setColor(1, 1, 1, 1)
     A.drawC(icon, x + cw / 2, yy + 100, 0, 1.2, 1.2)

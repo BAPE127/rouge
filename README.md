@@ -93,5 +93,5 @@ See `docs/ARCHITECTURE.md`, `docs/FEATURES.md` and `docs/DEVLOG.md` for details 
 ## Credits and licences
 
 * Game code, art, sound and music: generated for this project (procedural pipelines in `tools/`).
-* Fonts: Cinzel Decorative, MedievalSharp, Almendra (SIL Open Font License; texts in `assets/fonts/`).
+* Fonts: VT323 and Silkscreen (SIL Open Font License; texts in `assets/fonts/`).
 * Engine: LÖVE 11.5 (zlib licence), provided by PortMaster.

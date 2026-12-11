@@ -40,7 +40,7 @@ shrines, treasure rooms, elites, 5 bosses, permanent upgrades (11), difficulty s
 
 ## Classes
 - ✅ 10 evolution forms Prophet -> Seraphim (XP + trial gated, own pixel-art sprite, passive, ultimate, 3 skills each; replaces the old class roster - see docs/FORMS.md)
-- ✅ Pixel-art restyle: hero (10 forms), 27 demons + 5 bosses, hell tilesets (floor/wall/hazard), props, stations and holy weapons are hand-built pixel art (`pixel_hero/demons/env/weapons.py`). Effects and rune glyphs are dithered to 4 alpha levels. ⚠️ Not restyled: UI frames/fonts and projectile/pickup icons keep the earlier look; ultimate rune layers are only pixel-quantised, not redrawn; animation is procedural (pose + bob), not frame-by-frame.
+- ✅ Pixel-art restyle: hero (10 forms), 27 demons + 5 bosses, hell tilesets (floor/wall/hazard), props, stations and holy weapons are hand-built pixel art (`pixel_hero/demons/env/weapons.py`). Effects and rune glyphs are dithered to 4 alpha levels. UI is pixel art too: VT323 + Silkscreen pixel fonts (mono-hinted), notched-corner panels, stepped bars, pixel key-caps, blinking arrow cursor, 4x-upscaled ember backdrop. ⚠️ Not restyled: projectile/pickup/map-node icons keep the earlier look; ultimate rune layers are only pixel-quantised, not redrawn; animation is procedural (pose + bob), not frame-by-frame.
 - ✅ Hell theme: Charnel Reach, Profaned Cathedral, Furnace Pits, Cocytus, Void Throne; demon enemy/boss renames; sanctuary hub with a hell-mouth dungeon gate; real-time light map (dark ambient per region, hero + holy effects shine over it)
 - ⚠️ Enemy elite size multipliers draw pixel sprites at non-integer scale (slightly uneven pixels); characters are shrunk to 70% (box-filtered, hard alpha) to fit the arena
 

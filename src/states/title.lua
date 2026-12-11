@@ -49,13 +49,13 @@ function T:draw()
   end
   local bob = math.sin(self.t * 1.5) * 4
   UI.title("RUNEBORN", 0, 70 + bob, 120, {1, 0.82, 0.4})
-  UI.text("A dark roguelite of blades and runes", 0, 205, 28, UI.dim, "center", 1280, "fancy")
+  UI.text("A warrior of Heaven descends into Hell", 0, 205, 28, UI.dim, "center", 1280, "fancy")
   if self.confirm then
     UI.panel(380, 280, 520, 160)
     UI.text("Erase ALL progress and start over?", 380, 300, 28, UI.red, "center", 520)
     UI.text(I.confirmLabel() .. ": erase     " .. I.backLabel() .. ": cancel", 380, 370, 26, UI.white, "center", 520)
   else
-    UI.drawList(self.opts, self.menu, 470, 270, 340, 56, 28)
+    UI.drawList(self.opts, self.menu, 470, 236, 340, 52, 28)
   end
   UI.text("v0.9", 1180, 690, 18, UI.dim)
   UI.prompts({{"A", "Select"}})

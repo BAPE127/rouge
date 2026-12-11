@@ -28,18 +28,21 @@ function H.draw(sc, o)
   local pulse = ready and (0.6 + 0.4 * math.sin(love.timer.getTime() * 8)) or 0
   UI.bar(70, 62, 320, 16, uf, ready and {1, 0.9, 0.5} or ud.c1)
   UI.text(ready and (I.label("ult") .. "  " .. string.upper(ud.name)) or ud.name, 70, 58, 18, ready and {0.1, 0.05, 0.1} or UI.white, "center", 320)
-  if ready then lg.setBlendMode("add") lg.setColor(ud.c1[1], ud.c1[2], ud.c1[3], pulse * 0.5) lg.rectangle("fill", 68, 60, 324, 20, 4, 4) lg.setBlendMode("alpha") end
+  if ready then lg.setBlendMode("add") lg.setColor(ud.c1[1], ud.c1[2], ud.c1[3], pulse * 0.5) lg.rectangle("fill", 68, 60, 324, 20) lg.setBlendMode("alpha") end
   lg.setColor(1, 1, 1, 1)
   -- dodge pips
   for i = 1, p.dodgeMax do
     local on = i <= p.dodgeCharges
+    local cx, cy = 82 + (i - 1) * 24, 92
+    lg.setColor(0, 0, 0, 1) lg.rectangle("fill", cx - 8, cy - 2, 16, 4) lg.rectangle("fill", cx - 6, cy - 5, 12, 10) lg.rectangle("fill", cx - 3, cy - 8, 6, 16)
     lg.setColor(on and 0.4 or 0.15, on and 0.9 or 0.2, on and 1 or 0.3, 1)
-    lg.circle("fill", 82 + (i - 1) * 24, 92, 7)
+    lg.rectangle("fill", cx - 6, cy - 2, 12, 4) lg.rectangle("fill", cx - 4, cy - 4, 8, 8) lg.rectangle("fill", cx - 2, cy - 6, 4, 12)
+    if on then lg.setColor(0.85, 1, 1, 1) lg.rectangle("fill", cx - 2, cy - 4, 2, 2) end
   end
   lg.setColor(1, 1, 1, 1)
   -- weapon + potions + currency
   A.drawC("icon.w_" .. run.weaponKind, 380, 94, 0, 0.5, 0.5)
-  UI.text(Weapons[run.weaponKind].short or run.weaponKind, 250, 82, 16, UI.dim, "right", 112)
+  UI.text(Weapons[run.weaponKind].short or run.weaponKind, 230, 82, 16, UI.dim, "right", 112)
   UI.panel(14, 110, 200, 74, {alpha = 0.65})
   A.drawC("icon.coin", 36, 130, 0, 0.45, 0.45) UI.text(tostring(run.coins), 56, 116, 24, UI.gold)
   A.drawC("icon.shard", 36, 160, 0, 0.45, 0.45) UI.text(tostring(run.shards), 56, 146, 24, {0.8, 0.6, 1})

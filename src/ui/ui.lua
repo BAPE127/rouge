@@ -12,15 +12,35 @@ UI.red = {1, 0.35, 0.4}
 UI.green = {0.5, 0.95, 0.5}
 UI.bg = {0.06, 0.04, 0.1}
 
+-- ---- pixel-art widgets: everything is axis-aligned, integer-snapped, 2px "pixels", notched corners instead of rounding -------------
+local floor = math.floor
+local function R(x, y, w, h) lg.rectangle("fill", floor(x), floor(y), floor(w), floor(h)) end
+UI.R = R
+-- filled rect with the four corners notched by n px (a chunky pixel-art bevel)
+local function notched(x, y, w, h, n)
+  R(x + n, y, w - 2 * n, h) R(x, y + n, n, h - 2 * n) R(x + w - n, y + n, n, h - 2 * n)
+end
+UI.notched = notched
+
 function UI.panel(x, y, w, h, o)
   o = o or {}
+  x, y, w, h = floor(x), floor(y), floor(w), floor(h)
   local a = o.alpha or 0.92
-  lg.setColor(0, 0, 0, 0.45) lg.rectangle("fill", x + 4, y + 6, w, h, 10, 10)
-  lg.setColor(0.07, 0.05, 0.12, a) lg.rectangle("fill", x, y, w, h, 10, 10)
-  local c = o.color or {0.55, 0.4, 0.8}
-  lg.setColor(c[1] * 0.5, c[2] * 0.5, c[3] * 0.5, 1) lg.setLineWidth(5) lg.rectangle("line", x, y, w, h, 10, 10)
-  lg.setColor(c[1], c[2], c[3], 1) lg.setLineWidth(2) lg.rectangle("line", x + 3, y + 3, w - 6, h - 6, 8, 8)
-  lg.setLineWidth(1)
+  local c = o.color or {0.78, 0.6, 0.32}
+  lg.setColor(0, 0, 0, 0.5) notched(x + 4, y + 6, w, h, 6)                                  -- drop shadow
+  lg.setColor(c[1] * 0.28, c[2] * 0.28, c[3] * 0.28, 1) notched(x, y, w, h, 6)              -- outer dark frame
+  lg.setColor(c[1] * 0.62, c[2] * 0.62, c[3] * 0.62, 1) notched(x + 2, y + 2, w - 4, h - 4, 4)   -- mid frame
+  lg.setColor(0.05, 0.03, 0.05, a) notched(x + 4, y + 4, w - 8, h - 8, 4)                   -- body
+  -- lit top/left edge, shaded bottom/right edge (bevel)
+  lg.setColor(c[1], c[2], c[3], 1) R(x + 8, y + 2, w - 16, 2) R(x + 2, y + 8, 2, h - 16)
+  lg.setColor(c[1] * 0.35, c[2] * 0.35, c[3] * 0.35, 1) R(x + 8, y + h - 4, w - 16, 2) R(x + w - 4, y + 8, 2, h - 16)
+  -- grit: dithered scanlines inside
+  lg.setColor(0, 0, 0, 0.22 * a)
+  for yy = y + 8, y + h - 10, 6 do R(x + 6, yy, w - 12, 2) end
+  -- corner rivets
+  lg.setColor(c[1], c[2], c[3], 1)
+  R(x + 6, y + 6, 4, 4) R(x + w - 10, y + 6, 4, 4) R(x + 6, y + h - 10, 4, 4) R(x + w - 10, y + h - 10, 4, 4)
+  lg.setColor(1, 1, 1, 0.55) R(x + 6, y + 6, 2, 2) R(x + w - 10, y + 6, 2, 2) R(x + 6, y + h - 10, 2, 2) R(x + w - 10, y + h - 10, 2, 2)
   lg.setColor(1, 1, 1, 1)
 end
 
@@ -40,11 +60,17 @@ function UI.textW(s, size, kind) return A.font(size, kind or "ui"):getWidth(s) e
 
 function UI.bar(x, y, w, h, frac, color, bg)
   frac = math.max(0, math.min(1, frac))
-  lg.setColor(0, 0, 0, 0.8) lg.rectangle("fill", x - 2, y - 2, w + 4, h + 4, 4, 4)
-  lg.setColor(bg and bg[1] or 0.18, bg and bg[2] or 0.1, bg and bg[3] or 0.2, 1) lg.rectangle("fill", x, y, w, h, 3, 3)
-  if frac > 0 then
-    lg.setColor(color[1], color[2], color[3], 1) lg.rectangle("fill", x, y, w * frac, h, 3, 3)
-    lg.setColor(1, 1, 1, 0.22) lg.rectangle("fill", x, y, w * frac, h * 0.4, 3, 3)
+  x, y, w, h = floor(x), floor(y), floor(w), floor(h)
+  lg.setColor(0, 0, 0, 1) R(x - 4, y - 4, w + 8, h + 8)                                     -- black frame
+  lg.setColor(0.42, 0.34, 0.26, 1) R(x - 2, y - 2, w + 4, h + 4)                             -- bone trim
+  local b = bg or {0.14, 0.08, 0.1}
+  lg.setColor(b[1], b[2], b[3], 1) R(x, y, w, h)
+  local fw = floor(w * frac / 4 + 0.5) * 4                                                   -- fills in 4px steps
+  if fw > 0 then
+    lg.setColor(color[1] * 0.55, color[2] * 0.55, color[3] * 0.55, 1) R(x, y, fw, h)
+    lg.setColor(color[1], color[2], color[3], 1) R(x, y + 2, fw, h - 6)
+    lg.setColor(math.min(1, color[1] * 1.3 + 0.2), math.min(1, color[2] * 1.3 + 0.2), math.min(1, color[3] * 1.3 + 0.2), 1) R(x, y + 2, fw, 2)
+    lg.setColor(0, 0, 0, 0.35) for sx = x + 8, x + fw - 4, 16 do R(sx, y, 2, h) end         -- segment notches
   end
   lg.setColor(1, 1, 1, 1)
 end
@@ -62,11 +88,13 @@ function UI.prompts(list, y)
     items[#items + 1] = {k, p[2], w} total = total + w
   end
   local x = (UI.W - total) / 2
-  lg.setColor(0, 0, 0, 0.55) lg.rectangle("fill", x - 12, y - 6, total + 24, 40, 10, 10)
+  lg.setColor(0, 0, 0, 0.6) notched(x - 12, y - 6, total + 24, 40, 4)
   for _, it in ipairs(items) do
     local kw = f:getWidth(it[1]) + 18
-    lg.setColor(0.9, 0.75, 0.4, 1) lg.rectangle("fill", x, y, kw, 28, 14, 14)
-    UI.text(it[1], x, y - 1, 22, {0.1, 0.05, 0.15}, "center", kw)
+    lg.setColor(0.25, 0.17, 0.08, 1) notched(x, y + 2, kw, 28, 4)                          -- key-cap: shaded base + lit top
+    lg.setColor(0.95, 0.78, 0.4, 1) notched(x, y, kw, 26, 4)
+    lg.setColor(1, 0.95, 0.75, 1) R(x + 4, y, kw - 8, 2)
+    UI.text(it[1], x, y - 3, 22, {0.1, 0.05, 0.05}, "center", kw)
     UI.text(it[2], x + kw + 8, y - 1, 22, UI.white)
     x = x + it[3]
   end
@@ -78,20 +106,35 @@ function UI.rarityColor(item)
   return Items.rarity[item.rarity].color
 end
 
--- animated backdrop for menus
+-- animated backdrop for menus: rendered at 320x180 and upscaled 4x (nearest) so glows band into chunky pixels; pixel embers drift up
 local bgT = 0
+local bdCanvas
+local EMB = {}
+for i = 1, 40 do EMB[i] = {x = (i * 53) % 320, y = (i * 37) % 180, s = 6 + (i % 5) * 4, p = i * 1.7} end
 function UI.backdrop(dt, tint)
   bgT = bgT + (dt or 0)
-  lg.setColor(0.03, 0.02, 0.06, 1) lg.rectangle("fill", 0, 0, UI.W, UI.H)
+  if not bdCanvas then bdCanvas = lg.newCanvas(320, 180) bdCanvas:setFilter("nearest", "nearest") end
+  local prev = lg.getCanvas()
+  lg.setCanvas(bdCanvas)
+  lg.clear(0.04, 0.02, 0.04, 1)
+  local c = tint or {0.55, 0.2, 0.15}
   lg.setBlendMode("add")
-  for i = 1, 6 do
+  for i = 1, 5 do
     local a = bgT * 0.05 * i + i * 1.7
-    local c = tint or {0.35, 0.2, 0.6}
-    lg.setColor(c[1], c[2], c[3], 0.10)
-    A.drawC("glow", UI.W / 2 + math.cos(a) * 460, UI.H / 2 + math.sin(a * 1.3) * 240, 0, 5, 5)
+    lg.setColor(c[1], c[2], c[3], 0.13)
+    A.drawC("glow", 160 + math.cos(a) * 115, 90 + math.sin(a * 1.3) * 60, 0, 1.2, 1.2)
+  end
+  for _, e in ipairs(EMB) do
+    local yy = (e.y - bgT * e.s) % 180
+    local xx = e.x + floor(math.sin(bgT * 0.8 + e.p) * 4)
+    lg.setColor(1, 0.55, 0.2, 0.55) lg.rectangle("fill", floor(xx), floor(yy), 1, 1)
   end
   lg.setBlendMode("alpha")
+  lg.setColor(0, 0, 0, 0.5)                                                                -- stepped vignette
+  for k = 0, 5 do lg.rectangle("fill", 0, 0, 320, 4 - k * 0.7) lg.rectangle("fill", 0, 180 - (4 - k * 0.7), 320, 4 - k * 0.7) end
+  lg.setCanvas(prev)
   lg.setColor(1, 1, 1, 1)
+  lg.draw(bdCanvas, 0, 0, 0, 4, 4)
 end
 function UI.dim_(a) lg.setColor(0, 0, 0, a or 0.6) lg.rectangle("fill", 0, 0, UI.W, UI.H) lg.setColor(1, 1, 1, 1) end
 
@@ -120,18 +163,24 @@ end
 -- vertical button list: items = {{label=, sub=, disabled=}}
 function UI.drawList(items, menu, x, y, w, rowH, size)
   size = size or 30
+  local t = love.timer.getTime()
   for i, it in ipairs(items) do
-    local ry = y + (i - 1) * rowH
+    local ry = floor(y + (i - 1) * rowH)
     local sel = (i == menu.sel)
+    local rh = rowH - 6
     if sel then
-      lg.setColor(0.5, 0.3, 0.8, 0.45) lg.rectangle("fill", x, ry, w, rowH - 6, 8, 8)
-      lg.setColor(1, 0.85, 0.45, 1) lg.setLineWidth(2) lg.rectangle("line", x, ry, w, rowH - 6, 8, 8) lg.setLineWidth(1)
+      lg.setColor(0.35, 0.16, 0.08, 0.95) notched(x, ry, w, rh, 4)
+      lg.setColor(0.62, 0.34, 0.12, 1) R(x + 4, ry + rh - 6, w - 8, 4)
+      lg.setColor(1, 0.85, 0.45, 1) R(x + 4, ry, w - 8, 2) R(x + 4, ry + rh - 2, w - 8, 2) R(x, ry + 4, 2, rh - 8) R(x + w - 2, ry + 4, 2, rh - 8)
+      local off = floor(t * 4) % 2 * 2                                                     -- blinking pixel arrow
+      lg.setColor(1, 0.85, 0.45, 1) R(x - 14 + off, ry + rh / 2 - 6, 4, 12) R(x - 10 + off, ry + rh / 2 - 4, 4, 8) R(x - 6 + off, ry + rh / 2 - 2, 4, 4)
     else
-      lg.setColor(0, 0, 0, 0.35) lg.rectangle("fill", x, ry, w, rowH - 6, 8, 8)
+      lg.setColor(0, 0, 0, 0.45) notched(x, ry, w, rh, 4)
+      lg.setColor(0.4, 0.3, 0.24, 0.8) R(x + 4, ry + rh - 2, w - 8, 2)
     end
     local col = it.disabled and {0.5, 0.45, 0.55} or (sel and UI.gold or UI.white)
-    UI.text(it.label, x + 16, ry + (rowH - 6 - size) / 2 - 3, size, it.color or col)
-    if it.value then UI.text(it.value, x, ry + (rowH - 6 - size) / 2 - 3, size, it.vcolor or UI.gold, "right", w - 16) end
+    UI.text(it.label, x + 16, ry + (rh - size) / 2 - 3, size, it.color or col)
+    if it.value then UI.text(it.value, x, ry + (rh - size) / 2 - 3, size, it.vcolor or UI.gold, "right", w - 16) end
   end
   lg.setColor(1, 1, 1, 1)
 end

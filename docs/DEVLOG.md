@@ -63,3 +63,9 @@
 - FX/glyph atlases: 4 alpha levels with Bayer dither. Lighting: 640x360 light map multiplied over the world; spell effects and particles are drawn after it so holy magic shines.
 - Theme: regions, demons, bosses and lore renamed (ids unchanged so saves keep working); hub is "The Sanctuary".
 - Still open: UI frame art, redrawn ultimate rune layers, frame-by-frame animation, music/audio re-theme (audio never auditioned), balance, any hardware test.
+
+## Session: Pixel UI
+- Fonts: VT323 (text) and Silkscreen (headings), both SIL OFL, loaded with mono hinting and snapped to multiples of 8 px (old fonts removed).
+- `ui.lua`: panels, bars, lists, key prompts and the menu backdrop rewritten as hard-edged pixel widgets (integer-snapped, notched corners,
+  stepped fills). Rounded-rectangle radii removed from the remaining screens; dodge pips are pixel diamonds.
+- Tagline changed to match the new setting. Known gaps: map-node/pickup icons and a few older icon sprites are still the earlier art.

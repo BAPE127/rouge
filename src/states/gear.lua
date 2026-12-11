@@ -159,7 +159,7 @@ function G:draw()
       local it = self.list[i]
       local ry = 138 + (i - from) * 38
       local sel = self.focus == "items" and i == self.itemMenu.sel
-      if sel then lg.setColor(0.5, 0.3, 0.8, 0.5) lg.rectangle("fill", 620, ry, 620, 34, 6, 6) end
+      if sel then lg.setColor(0.5, 0.3, 0.8, 0.5) lg.rectangle("fill", 620, ry, 620, 34) end
       local eqd = Run.isEquipped(it)
       UI.text((eqd and "[E] " or "") .. it.name, 630, ry + 2, 22, Items.rarity[it.rarity].color, "left", 480)
       UI.text(Items.rarity[it.rarity].name, 1080, ry + 2, 18, UI.dim, "right", 150)
