@@ -182,6 +182,31 @@ H.alwaysBurn = {onHit = function(p, c) ignite(c.target, 2.5, 5 + p.run.depth * 0
 H.phoenix = {}
 H.ultEcho = {}
 
+
+-- HOLY (form passives & skills) -----------------------------
+local GOLD = {1, 0.88, 0.45}
+H.h_regen = {onTick = function(p, dt, n) p.hregT = (p.hregT or 0) + dt if p.hregT >= 1.5 then p.hregT = 0 p:heal(0.6 * n, true) end end}
+H.h_smite = {onCrit = function(p, c, n) strike(p, c.target.x, c.target.y, c.final * (0.35 + 0.2 * n), 64) end}
+H.h_aegis = {onDodge = function(p, c, n)
+  p.shield = math.max(p.shield or 0, p.maxhp * (0.05 + 0.04 * n))
+  FX.ring(p.x, p.y, 10, 70, 0.3, GOLD) end}
+H.h_fervor = {
+  onKill = function(p) p.fervor = math.min(10, (p.fervor or 0) + 1) p.fervorT = 4 end,
+  modDamage = function(p, c, n) c.dmg = c.dmg * (1 + 0.025 * (p.fervor or 0) * n) end,
+  onTick = function(p, dt) if (p.fervorT or 0) > 0 then p.fervorT = p.fervorT - dt if p.fervorT <= 0 then p.fervor = 0 end end end}
+H.h_nova = {onHit = function(p, c, n)
+  p.novaC = (p.novaC or 0) + 1
+  if p.novaC >= math.max(3, 7 - n) then
+    p.novaC = 0
+    burst(p, p.x, p.y, 110, 12 + p.run.depth * 2.2, "celestial", GOLD)
+    FX.ring(p.x, p.y, 10, 110, 0.3, GOLD, true) AU.sfx("rune_tick", 0.6)
+  end end}
+H.h_judgement = {modDamage = function(p, c, n) if c.target.hp < c.target.maxhp * 0.3 then c.dmg = c.dmg * (1.25 + 0.1 * n) end end}
+H.h_consecrate = {onDodge = function(p, c, n)
+  burst(p, c.x, c.y, 85, 16 + p.run.depth * 2 * n, "celestial", GOLD)
+  for _, e in ipairs(p.world:enemiesInCircle(c.x, c.y, 85)) do e:addStatus("burn", 2.5, 4 + 2 * n) end end}
+H.h_chain = {onCrit = function(p, c, n) chain(p, c.target, 1 + n, c.final * 0.5) end}
+
 -- run a hook event for all active handlers
 function E.build(st)
   local list = {}

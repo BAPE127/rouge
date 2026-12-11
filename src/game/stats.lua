@@ -4,6 +4,7 @@ local Boons = require("src.data.boons")
 local Classes = require("src.data.classes")
 local Runes = require("src.data.runes")
 local save = require("src.core.save")
+local Evolution = require("src.game.evolution")
 
 local S = {}
 local KEYS = {"dmg", "aspd", "crit", "critdmg", "hp", "def", "dodgeDist", "dodgeCd", "magic", "ultDmg", "ultRegen", "lifesteal", "move", "stagger", "healing"}
@@ -26,6 +27,12 @@ function S.compute(run)
   st.superArmor = cls.superArmor
   st.ultGain = cls.ultGain
   st.baseSpeed = cls.speed
+  for k, v in pairs(cls.flags or {}) do st.f[k] = (st.f[k] or 0) + v end
+  -- learned skills of this form and every earlier one
+  for _, sk in ipairs(Evolution.active(run.class)) do
+    if sk.stats then addStats(st, sk.stats) end
+    for k, v in pairs(sk.flags or {}) do st.f[k] = (st.f[k] or 0) + v end
+  end
   local baseHp = (cls.base.hp or 100)
   st.hp = st.hp - (cls.base.hp or 0)  -- class hp handled via baseHp
   -- meta upgrades

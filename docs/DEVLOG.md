@@ -42,3 +42,14 @@
 - Audio not auditioned. Balance not play-tested. Boss hit points scale steeply at high depth and need tuning.
 - Balance numbers (especially late-region boss HP) are unverified; they were softened after review but never play-tested.
 - Ultimates are per-class selections rather than per-weapon.
+
+
+## Session: Angelic evolution (player redesign)
+- Pivot: hero is now a warrior of Heaven who evolves Prophet -> Seraphim (see FORMS.md). Class roster replaced; save v2 migration.
+- Art: first attempt reused the soft blob generator and was rejected (too round). Rewrote the hero as true pixel art
+  (`pixel_hero.py`, `Puppet` px mode, raw atlas entries that skip the old half-res/posterize pass).
+- Added: evolution module, ascension cinematic, Form + Skills tabs, XP on the summary screen, 8 holy effect handlers,
+  holy renames of ultimates and weapons, gold-white default slash tint.
+- Not yet done: demon enemies, hell regions, darker "Doom" world, holy weapon sprites (weapon sprites are still the old style),
+  holy ultimate VFX recolour beyond the palette change, audio. Enemy/boss/tile art is still the earlier soft style.
+- Plugins: SpriteCook was installed but needs the user to authorise it; nothing from outside tools is used in the shipped art yet.

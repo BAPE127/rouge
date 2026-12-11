@@ -55,3 +55,4 @@ CREATURES = {
  'b_rime': sp(body='robe', c1='#6aa8e8', c2='#e8faff', c3='#ffffff', head='wolf', hc1='#e8faff', hc2='#a8d8ff', hc3='#4a8ae8', eye='#4ae8ff', eyes='slit', deco=['frost'], extra='crown_spikes', halo='#a8e0ff', size=2.0, ac='#6aa8e8', hand='#e8faff', fc='#4a78b8', mouth='fang'),
  'b_unblinking': sp(body='wisp', c1='#2a1a4a', c2='#5a3a8a', c3='#ff4ae0', head='eye', hc1='#3a2a5a', hc2='#8a6aba', hc3='#ff4ae0', eye='#ff4ae0', eyes='dot', extra='wing', size=2.4, ac='#2a1a4a', hand='#5a3a8a', fc='#0a0518'),
 }
+

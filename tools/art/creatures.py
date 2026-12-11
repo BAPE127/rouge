@@ -114,8 +114,21 @@ def head_part(sp):
             d.poly([(cx + sx * 16, cy - 20), (cx + sx * 34, cy - 40), (cx + sx * 36, cy - 10)], c1)
     elif t == 'hood':
         d.poly([(cx - 40, cy + 28), (cx - 30, cy - 28), (cx, cy - 52), (cx + 30, cy - 28), (cx + 40, cy + 28)], c1)
+    if t == 'human':
+        hc = sp.get('cowl')
+        if sp.get('hair', 'short') == 'long':
+            d.poly([(cx - 34, cy - 6), (cx - 38, cy + 44), (cx - 12, cy + 34), (cx + 12, cy + 34), (cx + 38, cy + 44), (cx + 34, cy - 6)], c1)
+        if hc:
+            d.poly([(cx - 42, cy + 34), (cx - 34, cy - 30), (cx, cy - 54), (cx + 34, cy - 30), (cx + 42, cy + 34)], hc)
     # head base
-    if t == 'hood':
+    if t == 'human':
+        d.ell(cx, cy, 32, 31, c1)             # hair mass
+        d.ell(cx, cy + 5, 26, 26, c2)         # face
+        d.poly([(cx - 30, cy - 4), (cx - 22, cy - 24), (cx, cy - 32), (cx + 22, cy - 24), (cx + 30, cy - 4), (cx + 12, cy - 12), (cx - 2, cy - 17), (cx - 14, cy - 10)], c1)   # fringe
+        if sp.get('cowl'):
+            d.ell(cx, cy + 5, 26, 26, c2)
+            d.poly([(cx - 36, cy - 6), (cx - 28, cy - 30), (cx, cy - 46), (cx + 28, cy - 30), (cx + 36, cy - 6), (cx + 24, cy - 22), (cx, cy - 30), (cx - 24, cy - 22)], sp['cowl'])
+    elif t == 'hood':
         d.ell(cx, cy + 2, 30, 30, c1)
     elif t == 'skull':
         d.ell(cx, cy - 2, 32, 30, c1); d.rr(cx - 20, cy + 14, cx + 20, cy + 36, 8, c1)
@@ -157,8 +170,8 @@ def head_part(sp):
 
     def detail(d):
         # eyes
-        ey = cy + (-2 if t != 'hood' else 6)
-        ex = 15 if t not in ('owl', 'eye', 'hood') else (14 if t == 'owl' else 12)
+        ey = cy + (-2 if t not in ('hood', 'human') else 4 if t == 'human' else 6)
+        ex = 15 if t not in ('owl', 'eye', 'hood', 'human') else (14 if t == 'owl' else 12 if t == 'hood' else 11)
         if t == 'eye':
             d.ell(cx, cy, 24, 22, (245, 240, 230, 255)); d.ell(cx, cy, 14, 14, ec); d.ell(cx, cy, 6, 12, (10, 4, 16, 255))
             d.ell(cx - 5, cy - 6, 4, 4, (255, 255, 255, 255))
@@ -185,7 +198,7 @@ def head_part(sp):
                 d.ell(cx + sx * ex, ey, 6, 7, (20, 10, 26, 255)); d.ell(cx + sx * ex - 2, ey - 2, 2, 2, (255, 255, 255, 255))
         # mouth
         m = sp.get('mouth', 'none')
-        my = cy + (20 if t in ('cat', 'bear', 'fox', 'bunny', 'wolf', 'boar', 'round', 'imp', 'horned', 'ram', 'stag', 'cap') else 22)
+        my = cy + (24 if t == 'human' else 20 if t in ('cat', 'bear', 'fox', 'bunny', 'wolf', 'boar', 'round', 'imp', 'horned', 'ram', 'stag', 'cap') else 22)
         if t == 'hood': my = cy + 22
         if t in ('bird', 'eye', 'owl'): m = 'none'
         if m == 'fang':

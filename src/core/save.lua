@@ -1,7 +1,7 @@
 -- Persistent save + settings (love.filesystem; honours XDG_DATA_HOME set by the PortMaster launcher)
 local U = require("src.core.util")
 local S = {}
-S.VERSION = 1
+S.VERSION = 2
 
 local function defaults()
   return {
@@ -10,11 +10,12 @@ local function defaults()
     stash = {},             -- items
     nextId = 1,
     equipped = {},          -- slot -> item id
-    classUnlocked = {reaper = true, runeblade = true, shadowstalker = true, warden = true},
-    class = "runeblade",
+    classUnlocked = {prophet = true},
+    class = "prophet",
+    xp = 0, skills = {},
     weaponUnlocked = {sword = true, greatsword = true, dagger = true, scythe = true},
     weaponChoice = {},      -- class -> weapon kind override
-    ultUnlocked = {cataclysm = true, bloodmoon = true, singularity = true, worldbreaker = true},
+    ultUnlocked = {inferno = true},
     ultLevel = {},          -- id -> level
     ultChoice = {},         -- class -> ult id
     runeUnlocked = {fire = true, ice = true, lightning = true, blood = true},
@@ -54,9 +55,26 @@ local function fill(dst, src)
   end
 end
 
+-- v1 (Runeborn classes) -> v2 (angelic forms): the hero keeps their gear, progression currencies and unlocks;
+-- the old class roster is replaced by the evolution chain, which restarts at Prophet.
+function S.migrate(d)
+  if (d.version or 1) >= 2 then return end
+  local old = d.equipped or {}
+  local keep = old[d.class or ""]
+  if not keep then for _, v in pairs(old) do if next(v) then keep = v break end end end
+  d.equipped = {hero = keep or {}}
+  d.classUnlocked = {prophet = true}
+  d.class = "prophet"
+  d.weaponChoice, d.ultChoice = {}, {}
+  d.ultUnlocked = d.ultUnlocked or {}
+  d.ultUnlocked.inferno = true
+  d.xp, d.skills = d.xp or 0, d.skills or {}
+  d.version = 2
+end
+
 function S.load()
   local d = read("save.dat") or read("save.bak")
-  if d then S.data = d; fill(S.data, defaults()) else S.data = defaults() end
+  if d then S.data = d; S.migrate(S.data); fill(S.data, defaults()) else S.data = defaults() end
   local st = read("settings.dat")
   if st then S.settings = st; fill(S.settings, defaultSettings()) else S.settings = defaultSettings() end
   return d ~= nil

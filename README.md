@@ -9,8 +9,10 @@ Written in Lua for the LÖVE 11.5 runtime that PortMaster already ships.
 
 ## Features
 
-* 6 classes: Reaper, Runeblade, Shadowstalker and Warden from the start; The Tempest (staff) unlocks by defeating Mother Seraphine and
-  The Vanguard (spear) by defeating Vulkar. Each has its own stats, passive, starting weapon and ultimate.
+* 10 evolving forms (the "classes"): you begin as a mortal **Prophet** and ascend through Angel, Archangel, Principality, Power,
+  Virtue, Dominion, Thrones, Cherubim and Seraphim. Each form is unlocked with XP *and* a gameplay trial (a guardian kill or
+  victories), changes the hero's look (new wings, halo, armour, wheels of fire), grants a passive, a signature ultimate and three
+  learnable skills. See `docs/FORMS.md`.
 * 7 weapon classes (sword, greatsword, daggers, axe, spear, scythe, arcane staff), each with its own combo, charge attack,
   special, dodge profile and enhancement paths.
 * 12 runic ultimates with ritual casting sequences (rotating glyph circles, runes lighting in sequence, converging energy,

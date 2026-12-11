@@ -18,7 +18,7 @@ function S.update(dt)
 end
 
 function S.element(p)
-  local best, br = "arcane", 0
+  local best, br = "celestial", 0   -- holy gold-white unless a rune says otherwise
   for id, r in pairs(p.st.activeRunes or {}) do
     if r > br and id ~= "nature" and id ~= "celestial" then best, br = id, r end
   end

@@ -9,6 +9,8 @@ local Items = require("src.data.items")
 local Enemies = require("src.data.enemies")
 local Run = require("src.game.run")
 local D = require("src.game.dungeon")
+local Evolution = require("src.game.evolution")
+local Classes = require("src.data.classes")
 local lg = love.graphics
 
 local S = {name = "summary"}
@@ -49,6 +51,7 @@ function S:bank()
   save.data.shards = save.data.shards + self.gained
   run.shards = 0
   save.data.stats.runs = save.data.stats.runs + 1
+  self.xpGained = Evolution.award(Evolution.runXp(run, self.kind))
   save.save()
 end
 
@@ -94,12 +97,21 @@ function S:draw()
   else
     UI.text("Shards carried: " .. run.shards .. " (banked when you leave the dungeon)", 280, 462, 24, {0.8, 0.6, 1})
   end
-  local y = 510
+  if self.xpGained then
+    UI.text("+" .. self.xpGained .. " Divine Favor (XP)", 280, 496, 24, {1, 0.9, 0.5})
+    local frac, nid = Evolution.progress()
+    if frac then
+      UI.bar(640, 502, 380, 16, frac, {1, 0.85, 0.4})
+      UI.text("next: " .. Classes[nid].name, 640, 520, 16, UI.dim)
+    else UI.text("fully ascended", 640, 498, 20, UI.gold) end
+    if Evolution.pending() then UI.text("THE LIGHT STIRS... return to the hub to ascend", 0, 548, 22, {1, 0.95, 0.6}, "center", 1280) end
+  end
+  local y = 566
   if run.unlocked then for _, u in ipairs(run.unlocked) do UI.text(u, 280, y, 22, {0.6, 1, 0.7}) y = y + 26 end end
   -- best find
   local best
   for _, it in ipairs(run.found) do if not best or it.rarity > best.rarity then best = it end end
-  if best then UI.text("Best find: " .. best.name, 0, 590, 24, Items.rarity[best.rarity].color, "center", 1280) end
+  if best then UI.text("Best find: " .. best.name, 0, 596, 24, Items.rarity[best.rarity].color, "center", 1280) end
   UI.drawList(self.opts, self.menu, 440, 620, 400, 46, 26)
 end
 

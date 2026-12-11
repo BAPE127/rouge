@@ -182,12 +182,16 @@ function R:bossDead(b)
     run.unlocked[#run.unlocked + 1] = "New region: " .. Enemies.region[nextId].name
   end
   -- class/ultimate/rune unlock rewards on milestone bosses
-  local unlocks = {stag = {rune = "shadow"}, seraphine = {rune = "arcane", class = "tempest"}, vulkar = {rune = "celestial", class = "vanguard"}, rime = {rune = "nature"}}
+  local unlocks = {stag = {rune = "shadow"}, seraphine = {rune = "arcane"}, vulkar = {rune = "celestial"}, rime = {rune = "nature"}}
   local u = unlocks[id]
-  if u and u.class and not save.data.classUnlocked[u.class] then
-    save.data.classUnlocked[u.class] = true
-    run.unlocked = run.unlocked or {}
-    run.unlocked[#run.unlocked + 1] = "Class unlocked: " .. require("src.data.classes")[u.class].name
+  do  -- a guardian's fall can complete the trial for the next form
+    local Evo = require("src.game.evolution")
+    local nid = Evo.nextForm()
+    local f = nid and require("src.data.classes")[nid]
+    if f and f.req and f.req.boss == id then
+      run.unlocked = run.unlocked or {}
+      run.unlocked[#run.unlocked + 1] = "Trial complete: the next form awaits (" .. f.name .. ")"
+    end
   end
   if u and u.rune and not save.data.runeUnlocked[u.rune] then
     save.data.runeUnlocked[u.rune] = true

@@ -21,7 +21,7 @@ function L:enter()
   end
   for _, id in ipairs(Classes.order) do
     local c = Classes[id]
-    self.entries[#self.entries + 1] = {title = c.name, body = c.desc .. "\n\n" .. c.passive, color = c.color}
+    self.entries[#self.entries + 1] = {title = c.name .. " - " .. c.title, body = c.desc .. "\n\n" .. c.passive, color = c.color}
   end
   self.menu = UI.menu(#self.entries, 1)
 end

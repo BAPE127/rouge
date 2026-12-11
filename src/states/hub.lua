@@ -13,6 +13,7 @@ local Run = require("src.game.run")
 local Enemy = require("src.game.enemy")
 local Rooms = require("src.data.rooms")
 local Classes = require("src.data.classes")
+local Evolution = require("src.game.evolution")
 local lg = love.graphics
 
 local H = {name = "hub"}
@@ -21,12 +22,15 @@ function H:enter()
   self.t = 0
   AU.play("hub", nil)
   AU.setCombat(false)
+  if not save.data.classUnlocked[save.data.class] or not Classes[save.data.class] then save.data.class = "prophet" end
   self:build()
+  local pend = Evolution.pending()
+  if pend and not (os.getenv("RUNEBORN_TEST") and os.getenv("RB_NOASCEND")) then State.push("ascend", pend) end
 end
 
 function H:build(px, py)
   local cls = save.data.class
-  if not save.data.classUnlocked[cls] then cls = "runeblade" save.data.class = cls end
+  if not save.data.classUnlocked[cls] or not Classes[cls] then cls = "prophet" save.data.class = cls end
   self.run = Run.new(cls, "grove", {hub = true})
   self.run.hub = true
   self.sc = Scene.new(self.run, {region = "hub", tileset = "hub", layout = Rooms.hub[1], seed = 5, hub = true, px = px or 640, py = py or 520})
@@ -42,7 +46,7 @@ function H:build(px, py)
   station(210, 260, "s.anvil", "Blacksmith", "gear", {1, 0.6, 0.3}, {hub = true, tab = "smith"})
   station(350, 200, "s.chest", "Equipment & Inventory", "gear", {1, 0.85, 0.4}, {hub = true, tab = "equip"})
   station(950, 230, "s.altar", "Rune Altar", "altar", {0.6, 0.5, 1})
-  station(1090, 340, "s.mirror", "Class & Weapon", "select", {0.6, 0.9, 1}, {hub = true, tab = "class"})
+  station(1090, 340, "s.mirror", "Form, Skills & Weapon", "select", {0.6, 0.9, 1}, {hub = true, tab = "class"})
   station(190, 490, "s.crystal", "Ultimate Sanctum", "select", {1, 0.6, 0.9}, {hub = true, tab = "ult"})
   station(1080, 540, "s.shrine", "Upgrade Shrine", "upgrades", {0.5, 1, 0.7})
   station(480, 560, "s.book", "Lore & Codex", "lore", {1, 0.9, 0.6})

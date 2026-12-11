@@ -211,8 +211,6 @@ function P:tryDodge()
   AU.sfx("dodge", 0.7)
   FX.burst(self.x, self.y, 5, {color = {1, 1, 1}, s0 = 16, s1 = 3, smin = 20, smax = 100, lmin = 0.2, lmax = 0.35, a0 = 0.6})
   input.consume("dodge")
-  local cls = self.run.class
-  if cls == "runeblade" then self:addUlt(2, true) end
   if self.cls.momentum then self.momentumT = self.cls.momentum FX.number(self.x, self.y - 70, "MOMENTUM", {1, 0.6, 0.4}) end
   self:fire("onDodge", {x = self.x, y = self.y, ang = a})
   if self.st.f.dgBlink then self.blinkHit = {} end
@@ -295,9 +293,6 @@ function P:update(dt)
   if (self.shield or 0) > 0 then self.shield = math.max(0, self.shield - dt * 0.5) end
   -- class passive / hooks tick
   self:fire("onTick", dt)
-  if self.cls == Classes.reaper then
-    if (self.run.kills - (self.reapMark or 0)) >= 6 then self.reapMark = self.run.kills self:heal(self.maxhp * 0.04) FX.ring(self.x, self.y, 10, 120, 0.3, {0.8, 0.3, 1}) end
-  end
   if self.run.regen and self.run.regen > 0 then self:heal(self.run.regen * dt, true) end
 
   local mx, my = input.move()
@@ -502,7 +497,8 @@ function P:draw()
     glow = {c[1], c[2], c[3], 0.2 + 0.6 * k}
   elseif (self.perfectBuff or 0) > 0 then glow = {0.6, 1, 1, 0.5} end
   local hover = (state == "ult" and (self.ultPose == "raise") and (10 + 8 * math.sin(self.t * 5))) or 0
-  Puppet.draw(self.cls.rig, self.x, self.y, {hover = hover, face = self.face, t = self.t, state = pstate, speed = mv, atk = atk, alpha = alpha, weapon = weapon, glow = glow,
+  glow = glow or self.cls.glow
+  Puppet.draw(self.cls.rig, self.x, self.y, {sc = 1, hover = hover, face = self.face, t = self.t, state = pstate, speed = mv, atk = atk, alpha = alpha, weapon = weapon, glow = glow,
     flash = self.hurtT > 0 and (self.hurtT / 0.28) or 0, death = self.dead and math.min(1, (self.deadT or 0) / 0.8) or 0})
   -- charge ring
   if state == "charge" then

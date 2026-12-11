@@ -2,7 +2,7 @@
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
-import creatures, specs, fx, env
+import creatures, specs, fx, env, pixel_hero
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'assets', 'gfx')
@@ -11,8 +11,10 @@ os.makedirs(OUT, exist_ok=True)
 class Atlas:
     def __init__(s, name, size=2048):
         s.name, s.size = name, size; s.items = []   # (key, img, pivot)
-    def add(s, key, img, pivot=None):
+    def add(s, key, img, pivot=None, raw=False):
         pivot = pivot if pivot else (img.width / 2, img.height / 2)
+        if raw:   # hand-placed pixel art: keep every pixel exactly as drawn
+            s.items.append((key, img, (pivot[0], pivot[1]))); return
         # pixel-art pass: halve resolution (engine draws at 2x, nearest filter), crisp alpha, reduced palette
         w2, h2 = max(1, img.width // 2), max(1, img.height // 2)
         im = img.resize((w2, h2), Image.LANCZOS)
@@ -59,13 +61,23 @@ def main():
         parts, rig = creatures.make_creature(sp); rigs[cid] = rig
         for pn, (im, pv) in parts.items(): A.add('%s.%s' % (cid, pn), im, pv)
         print('creature', cid, flush=True)
+    for cid, (parts, rig) in pixel_hero.make_forms().items():
+        rigs[cid] = rig
+        for pn, (im, pv) in parts.items(): A.add('%s.%s' % (cid, pn), im, pv, raw=True)
+        print('pixel hero', cid, flush=True)
     for wk in ('sword', 'greatsword', 'dagger', 'axe', 'spear', 'scythe', 'staff'):
         im, pv = fx.weapon_img(wk); A.add('w.' + wk, im, pv)
     shadow = radial(96, 40, 1.2, (0, 0, 0)); a = np.asarray(shadow).copy(); a[..., 3] = (a[..., 3] * 0.55).astype(np.uint8); A.add('shadow', Image.fromarray(a, 'RGBA'))
     pages['units'] = A.pack()
     # ---- fx atlas ----
     F = Atlas('fx')
-    F.add('glow', glow_white(radial(128, 128, 2.2))); F.add('glow_s', glow_white(radial(48, 48, 1.8)))
+    F.add('glow', glow_white(radial(128, 128, 2.2)))
+    # stepped, dithered aura for the pixel-art hero
+    N = 96; yy, xx = np.mgrid[0:N, 0:N]; rr = np.hypot(xx - N / 2 + .5, yy - N / 2 + .5) / (N / 2)
+    lv = np.clip(1 - rr, 0, 1); lv = np.floor(lv * 5 + (((xx + yy) % 2) * 0.5)) / 5
+    pg = np.zeros((N, N, 4), np.uint8); pg[..., :3] = 255; pg[..., 3] = (np.clip(lv, 0, 1) * 255 * 0.55).astype(np.uint8)
+    F.add('pglow', Image.fromarray(pg, 'RGBA'))
+    F.add('glow_s', glow_white(radial(48, 48, 1.8)))
     F.add('disc', fx.disc_img(96, 0.6)); F.add('ring', fx.ring_img(256, 0.035, 0.46, 0.6)); F.add('ring_thick', fx.ring_img(256, 0.12, 0.42, 0.7))
     F.add('spark', fx.spark(64, 4)); F.add('star8', fx.spark(64, 8, 0.25)); F.add('smoke', fx.smoke(96, 3)); F.add('smoke2', fx.smoke(96, 9))
     F.add('slash1', fx.slash_arc(256, 120, 0.30, 0.47), (128, 128)); F.add('slash2', fx.slash_arc(256, 100, 0.16, 0.47), (128, 128)); F.add('slash3', fx.slash_arc(256, 200, 0.22, 0.47, 1.3), (128, 128))
@@ -103,7 +115,11 @@ def main():
     with open(os.path.join(ROOT, 'src', 'gen', 'rigs.lua'), 'w') as f:
         f.write('-- GENERATED\nreturn {\n')
         for k, r in rigs.items():
-            f.write('  [%r]={neck=%g,sx=%g,sy=%g,hip=%g,size=%g,tail=%s,extra=%s},\n' % (k, r['neck']/2, r['sx']/2, r['sy']/2, r['hip']/2, r['size'], 'true' if specs.CREATURES[k].get('tail') else 'false', repr(specs.CREATURES[k].get('extra')) if specs.CREATURES[k].get('extra') else 'nil'))
+            if 'lua' in r:
+                f.write('  [%r]={%s},\n' % (k, r['lua'])); continue
+            sp_ = specs.CREATURES[k]
+            ang = ''
+            f.write('  [%r]={neck=%g,sx=%g,sy=%g,hip=%g,size=%g,tail=%s,extra=%s%s},\n' % (k, r['neck']/2, r['sx']/2, r['sy']/2, r['hip']/2, r['size'], 'true' if sp_.get('tail') else 'false', repr(sp_.get('extra')) if sp_.get('extra') else 'nil', ang))
         f.write('}\n')
     for p, (m, s) in pages.items(): print(p, s, len(m))
 

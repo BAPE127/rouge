@@ -16,9 +16,11 @@ Run.__index = Run
 function Run.findItem(id)
   for _, it in ipairs(save.data.stash) do if it.id == id then return it end end
 end
+-- the hero keeps one loadout across every form
+local HERO = "hero"
 function Run.loadout(classId)
-  local eq = save.data.equipped[classId]
-  if not eq then eq = {} save.data.equipped[classId] = eq end
+  local eq = save.data.equipped[HERO]
+  if not eq then eq = {} save.data.equipped[HERO] = eq end
   local out = {}
   for slot, id in pairs(eq) do
     local it = Run.findItem(id)
@@ -27,11 +29,11 @@ function Run.loadout(classId)
   return out
 end
 function Run.equip(classId, item)
-  local eq = save.data.equipped[classId] or {}
-  save.data.equipped[classId] = eq
+  local eq = save.data.equipped[HERO] or {}
+  save.data.equipped[HERO] = eq
   eq[item.slot] = item.id
 end
-function Run.unequip(classId, slot) if save.data.equipped[classId] then save.data.equipped[classId][slot] = nil end end
+function Run.unequip(classId, slot) if save.data.equipped[HERO] then save.data.equipped[HERO][slot] = nil end end
 function Run.isEquipped(it)
   for _, eq in pairs(save.data.equipped) do if eq[it.slot] == it.id then return true end end
   return false

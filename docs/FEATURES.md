@@ -39,7 +39,8 @@ Branching map (combat / elite / shop / heal / treasure / boss), boons (22 stat/a
 shrines, treasure rooms, elites, 5 bosses, permanent upgrades (11), difficulty scaling by depth, region unlocking.
 
 ## Classes
-- ✅ Reaper, Runeblade, Shadowstalker, Warden (distinct stats, passive, weapon, ultimate)
+- ✅ 10 evolution forms Prophet -> Seraphim (XP + trial gated, own pixel-art sprite, passive, ultimate, 3 skills each; replaces the old class roster - see docs/FORMS.md)
+- ⚠️ Pixel-art restyle so far covers the PLAYER only. Enemies, bosses, props and tiles still use the earlier soft-shaded style and the world is still the bright Runeborn palette; the demon/hell re-theme is the next phase.
 - ✅ Unlockable: The Tempest (staff; boss unlock: Mother Seraphine; faster specials, ult on kill) and The Vanguard (spear; boss unlock: Vulkar; Momentum damage buff after dodging)
 
 ## Content

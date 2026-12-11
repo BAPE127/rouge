@@ -79,8 +79,41 @@ local function scenario()
   local Run = require("src.game.run")
   local D = require("src.game.dungeon")
   local Enemies = require("src.data.enemies")
-  if kind == "classes" then
-    local run = Run.new("runeblade", "grove", {hub = true}) run.hub = true
+  if kind == "ascend" then
+    local save_ = require("src.core.save")
+    local Ev = require("src.game.evolution")
+    save_.data.xp = 9000 save_.data.stats.runs = 3 save_.data.stats.wins = 6
+    for _, b in ipairs({"stag", "seraphine", "vulkar", "rime", "unblinking"}) do save_.data.bossesKilled[b] = true end
+    State.switch("hub") wait(0.4)
+    wait(2.4) shot("asc_charge") wait(1.5) shot("asc_flash") wait(1.4) shot("asc_reveal") wait(1.4)
+    I.inject("a", true) wait(0.1) I.injectClear() wait(0.6)
+    log("class now " .. save_.data.class .. " pending " .. tostring(Ev.pending()))
+    for i = 1, 9 do local pnd = Ev.pending() if pnd then Ev.unlock(pnd) end end
+    log("after all: " .. save_.data.class .. " points " .. Ev.points())
+    State.push("select", nil, {hub = true, tab = "class"}) wait(0.5) shot("form_tab")
+    for i = 1, 3 do I.inject("dpdown", true) wait(0.1) I.injectClear() wait(0.25) end
+    shot("form_tab2")
+    I.inject("rightshoulder", true) wait(0.1) I.injectClear() wait(0.4) shot("skills_tab")
+    I.inject("a", true) wait(0.1) I.injectClear() wait(0.3) shot("skills_learn")
+    log("ascend ok")
+  elseif kind == "forms" then
+    local Puppet = require("src.game.puppet")
+    State.register("formsdbg", {
+      t = 0,
+      update = function(self, dt) self.t = self.t + dt end,
+      draw = function(self)
+        local lg = love.graphics
+        lg.setColor(0.07, 0.05, 0.06, 1) lg.rectangle("fill", 0, 0, 1280, 720)
+        for i = 0, 9 do
+          local x = 130 + (i % 5) * 255
+          local y = 300 + math.floor(i / 5) * 300
+          Puppet.draw("p_form" .. i, x, y + 40, {sc = 1.5, t = self.t, state = (i % 3 == 1) and "walk" or "idle", speed = 1, glow = {1, 0.85, 0.5, i > 0 and 0.3 or 0}, face = 1})
+        end
+      end,
+    })
+    State.switch("formsdbg") wait(0.6) shot("forms") log("forms ok")
+  elseif kind == "classes" then
+    local run = Run.new("prophet", "grove", {hub = true}) run.hub = true
     State.switch("title") wait(0.3) shot("title6") wait(0.3)
     State.push("select", run, {hub = true, tab = "class"}) wait(0.4)
     for i = 1, 4 do I.inject("dpdown", true) wait(0.1) I.injectClear() wait(0.25) end
@@ -112,7 +145,7 @@ local function scenario()
     I.inject("a", true) wait(0.1) I.injectClear() wait(0.3) shot("hub_attack")
     log("boot ok")
   elseif kind == "run" then
-    local class, region, ntype = parts[2] or "runeblade", parts[3] or "grove", parts[4] or "combat"
+    local class, region, ntype = parts[2] or "prophet", parts[3] or "grove", parts[4] or "combat"
     local dur = tonumber(parts[5] or "25")
     -- unlock everything for testing
     for _, id in ipairs(Enemies.regions) do save.data.regionUnlocked[id] = true end
@@ -171,7 +204,7 @@ local function scenario()
   elseif kind == "ult" then
     local id = parts[2] or "cataclysm"
     save.data.ultUnlocked[id] = true
-    local run = Run.new("runeblade", "grove")
+    local run = Run.new("prophet", "grove")
     run.ult = id
     local node = {layer = 5, idx = 1, type = "combat", reward = "boon", edges = {}, id = 99, seed = 99}
     run.map = D.generate(1, run.rng) run.cur = node
@@ -211,7 +244,7 @@ local function scenario()
     log("final state: " .. tostring(State.top().name))
     shot("flow_end")
   elseif kind == "menus" then
-    local run = Run.new("runeblade", "grove", {hub = true})
+    local run = Run.new("prophet", "grove", {hub = true})
     run.hub = true
     for _, n in ipairs({"title", "settings", "gear", "altar", "upgrades", "select", "lore", "regions"}) do
       State.switch("title") wait(0.2)
@@ -224,14 +257,14 @@ local function scenario()
       wait(0.2)
     end
     -- map screen
-    local r2 = Run.new("runeblade", "grove")
+    local r2 = Run.new("prophet", "grove")
     State.switch("map", r2) wait(0.6) shot("menu_map")
     local sm = State.top()
     State.switch("summary", r2, "death") wait(1.2) shot("menu_summary")
     log("menus ok")
   elseif kind == "stress" then
     save.data.ultUnlocked.cataclysm = true
-    local run = Run.new("runeblade", "grove")
+    local run = Run.new("prophet", "grove")
     local node = {layer = 6, idx = 1, type = "combat", reward = "boon", edges = {}, id = 99, seed = 5}
     run.map = D.generate(1, run.rng) run.cur = node
     State.switch("room", run, node)

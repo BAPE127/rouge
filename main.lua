@@ -30,7 +30,7 @@ function love.load(arg)
   M.screen = screen
   M.worldCanvas = lg.newCanvas(640, 360)
   M.worldCanvas:setFilter("nearest", "nearest")
-  loadDir("src.states", {"title", "hub", "room", "map", "choice", "shop", "summary", "pause", "settings", "gear", "altar", "upgrades", "select", "lore", "regions"})
+  loadDir("src.states", {"title", "hub", "room", "map", "choice", "shop", "summary", "pause", "settings", "gear", "altar", "upgrades", "select", "lore", "regions", "ascend"})
   M.testMode = os.getenv("RUNEBORN_TEST")
   if M.testMode then
     local ok, h = pcall(require, "src.test." .. M.testMode)

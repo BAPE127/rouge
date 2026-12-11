@@ -5,7 +5,7 @@ local W = {}
 W.order = {"sword", "greatsword", "dagger", "axe", "spear", "scythe", "staff"}
 
 W.sword = {
-  name = "Runeblade Sword", short = "Sword", spr = "w.sword", icon = "icon.w_sword", scale = 0.9, dmg = 15, aspd = 1.0, rune = "arcane",
+  name = "Sword of Dawn", short = "Sword", spr = "w.sword", icon = "icon.w_sword", scale = 0.9, dmg = 15, aspd = 1.0, rune = "arcane",
   desc = "Balanced and reliable. Fast 3-hit combo, charge for a spinning slash.",
   combo = {
     {dur = 0.30, hit = 0.08, cancel = 0.17, kind = "arc", range = 92, arc = 110, mul = 1.0, kb = 150, lunge = 70, hs = 0.03, shake = 2, sfx = "swing_sword", fx = "slash1", swing = 1, pose = "slash"},
@@ -14,12 +14,12 @@ W.sword = {
   },
   comboReset = 0.55,
   charge = {time = 0.6, kind = "spin", range = 120, mul = 2.4, kb = 420, hs = 0.09, shake = 6, sfx = "swing_great", spins = 1},
-  special = {id = "sword_wave", name = "Edge Wave", cd = 4.5, sfx = "special_wave", desc = "Hurl a piercing wave of runic energy."},
+  special = {id = "sword_wave", name = "Edge Wave", cd = 4.5, sfx = "special_wave", desc = "Hurl a piercing wave of holy light."},
   dodge = {dist = 190, time = 0.20, inv = 0.24, charges = 2, regen = 1.3, name = "Roll"},
   paths = {"Edge Wave: finisher fires a wave", "Whirling Edge: spin hits twice"},
 }
 W.greatsword = {
-  name = "Warden's Greatsword", short = "Greatsword", spr = "w.greatsword", icon = "icon.w_greatsword", scale = 0.85, dmg = 30, aspd = 0.72, rune = "celestial",
+  name = "Archangel's Claymore", short = "Greatsword", spr = "w.greatsword", icon = "icon.w_greatsword", scale = 0.85, dmg = 30, aspd = 0.72, rune = "celestial",
   desc = "Slow, huge sweeps with heavy stagger. Charge for a devastating overhead strike.",
   combo = {
     {dur = 0.62, hit = 0.25, cancel = 0.42, kind = "arc", range = 128, arc = 190, mul = 1.0, kb = 340, lunge = 50, hs = 0.08, shake = 5, stagger = 60, sfx = "swing_great", fx = "slash3", swing = 1, pose = "heavy"},
@@ -32,7 +32,7 @@ W.greatsword = {
   paths = {"Aftershock: slam leaves a second quake", "Bulwark: block frontal hits while charging"},
 }
 W.dagger = {
-  name = "Shadow Daggers", short = "Daggers", spr = "w.dagger", icon = "icon.w_dagger", scale = 1.0, dmg = 8, aspd = 1.55, rune = "shadow", critBonus = 0.15,
+  name = "Mercy Daggers", short = "Daggers", spr = "w.dagger", icon = "icon.w_dagger", scale = 1.0, dmg = 8, aspd = 1.55, rune = "shadow", critBonus = 0.15,
   desc = "Blindingly fast flurries, short reach, bonus critical chance.",
   combo = {
     {dur = 0.17, hit = 0.04, cancel = 0.09, kind = "arc", range = 62, arc = 90, mul = 1.0, kb = 60, lunge = 50, hs = 0.015, shake = 1, sfx = "swing_dagger", fx = "slash2", swing = 1, pose = "stab"},
@@ -48,7 +48,7 @@ W.dagger = {
   paths = {"Venom Edge: knives poison", "Blink Strike: dodge-through enemies deals damage"},
 }
 W.axe = {
-  name = "Cleaver Axe", short = "Axe", spr = "w.axe", icon = "icon.w_axe", scale = 0.9, dmg = 26, aspd = 0.85, rune = "fire", armorBreak = 40,
+  name = "Axe of Judgment", short = "Axe", spr = "w.axe", icon = "icon.w_axe", scale = 0.9, dmg = 26, aspd = 0.85, rune = "fire", armorBreak = 40,
   desc = "Heavy chops with wide arcs that shatter armor. Powerful finishing strike.",
   combo = {
     {dur = 0.46, hit = 0.17, cancel = 0.3, kind = "arc", range = 104, arc = 150, mul = 1.0, kb = 260, lunge = 60, hs = 0.06, shake = 4, stagger = 30, armor = 40, sfx = "swing_axe", fx = "slash3", swing = 1, pose = "heavy"},
@@ -62,7 +62,7 @@ W.axe = {
   paths = {"Rend: armor-break causes bleed", "Executioner's Edge: finisher doubles vs low HP"},
 }
 W.spear = {
-  name = "Longspear", short = "Spear", spr = "w.spear", icon = "icon.w_spear", scale = 0.85, dmg = 17, aspd = 1.0, rune = "lightning",
+  name = "Lance of Light", short = "Spear", spr = "w.spear", icon = "icon.w_spear", scale = 0.85, dmg = 17, aspd = 1.0, rune = "lightning",
   desc = "Long reach thrusts that pierce whole lines of enemies. Superb crowd control.",
   combo = {
     {dur = 0.34, hit = 0.1, cancel = 0.2, kind = "thrust", range = 190, width = 34, mul = 1.0, kb = 200, lunge = 80, hs = 0.035, shake = 2, sfx = "swing_spear", fx = "streak", swing = 1, pose = "thrust"},
@@ -76,7 +76,7 @@ W.spear = {
   paths = {"Stormtip: thrusts crackle with lightning", "Impale: pinned enemies take bonus damage"},
 }
 W.scythe = {
-  name = "Soulreaper Scythe", short = "Scythe", spr = "w.scythe", icon = "icon.w_scythe", scale = 0.95, dmg = 20, aspd = 0.9, rune = "blood", lifesteal = 0.04,
+  name = "Scythe of Sorrows", short = "Scythe", spr = "w.scythe", icon = "icon.w_scythe", scale = 0.95, dmg = 20, aspd = 0.9, rune = "blood", lifesteal = 0.04,
   desc = "Huge sweeping arcs that reap many enemies and steal life. Dark magic synergies.",
   combo = {
     {dur = 0.42, hit = 0.15, cancel = 0.27, kind = "arc", range = 122, arc = 200, mul = 1.0, kb = 170, lunge = 40, hs = 0.045, shake = 3, sfx = "swing_scythe", fx = "slash3", swing = 1, pose = "slash"},
@@ -90,7 +90,7 @@ W.scythe = {
   paths = {"Soul Siphon: kills restore more health", "Deathbloom: killed enemies explode in dark energy"},
 }
 W.staff = {
-  name = "Arcanist Staff", short = "Magic", spr = "w.staff", icon = "icon.w_staff", scale = 0.9, dmg = 13, aspd = 1.0, rune = "arcane", magic = true, manaRegen = 0.12,
+  name = "Staff of Testimony", short = "Magic", spr = "w.staff", icon = "icon.w_staff", scale = 0.9, dmg = 13, aspd = 1.0, rune = "arcane", magic = true, manaRegen = 0.12,
   desc = "Ranged elemental bolts. Casting restores ultimate energy; charge for a seeking orb.",
   combo = {
     {dur = 0.30, hit = 0.1, cancel = 0.18, kind = "proj", speed = 760, size = 14, mul = 1.0, kb = 90, hs = 0.02, shake = 1, sfx = "swing_magic", fx = "spark", swing = 1, pose = "cast", count = 1},
