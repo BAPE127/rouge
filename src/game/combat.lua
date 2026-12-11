@@ -363,6 +363,8 @@ function C.updatePickup(world, pk, dt)
   pk.t = pk.t + dt
   local p = world.player
   pk.x, pk.y = pk.x + pk.vx * dt, pk.y + pk.vy * dt
+  local IN = require("src.game.world").INNER
+  pk.x, pk.y = U.clamp(pk.x, IN.x0 + 14, IN.x1 - 14), U.clamp(pk.y, IN.y0 + 30, IN.y1 - 10)
   local dmp = math.max(0, 1 - 4 * dt)
   pk.vx, pk.vy = pk.vx * dmp, pk.vy * dmp
   if not p or p.dead then return end

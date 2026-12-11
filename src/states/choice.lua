@@ -51,7 +51,7 @@ function C:draw()
     else
       name, desc = c.name, c.desc
       col = mode == "relic" and {1, 0.8, 0.4} or ((c.kind == "weapon") and {1, 0.6, 0.4} or ((c.kind == "ability") and {0.6, 1, 0.8} or {0.6, 0.8, 1}))
-      icon = mode == "relic" and "icon.relic" or ((c.kind == "weapon") and ("icon.w_" .. self.run.weaponKind) or "icon.arcane")
+      icon = mode == "relic" and "icon.relic" or ((c.kind == "weapon") and ("icon.w_" .. self.run.weaponKind) or "ricon.arcane")
     end
     local yy = y - (sel and 12 or 0)
     UI.panel(x, yy, cw, ch, {color = col, alpha = sel and 0.98 or 0.85})

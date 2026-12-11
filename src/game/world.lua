@@ -301,6 +301,7 @@ function W:buildFloor()
   if not floorCanvas then floorCanvas = lg.newCanvas(640, 360) floorCanvas:setFilter("nearest", "nearest") end
   lg.push("all")
   lg.setCanvas(floorCanvas)
+  lg.origin()
   lg.clear(0, 0, 0, 1)
   lg.scale(0.5)
   lg.setColor(1, 1, 1, 1)

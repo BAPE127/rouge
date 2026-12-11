@@ -39,8 +39,9 @@ function Enemy.new(world, id, x, y, opts)
   self.poise = d.poise
   self.maxPoise = d.poise
   self.mass = (d.arch == "heavy") and 3 or (d.arch == "shield" and 1.6 or 1)
-  self.spawning = opts.spawnDelay or 0.7
-  self.spawnMax = self.spawning
+  self.spawnT = opts.spawnDelay or 0.7
+  self.spawning = self.spawnT > 0
+  self.spawnMax = math.max(0.01, self.spawnT)
   self.fly = d.arch == "flyer"
   self.hover = self.fly and 26 or 0
   self.shield = d.arch == "shield"
@@ -412,8 +413,9 @@ function Enemy:update(dt)
     if self.deadT > 0.6 then self.remove = true end
     return
   end
-  if self.spawning > 0 then
-    self.spawning = self.spawning - dt
+  if self.spawning then
+    self.spawnT = self.spawnT - dt
+    if self.spawnT <= 0 then self.spawning = false end
     return
   end
   -- statuses
@@ -477,8 +479,8 @@ end
 function Enemy:draw()
   local w = self.world
   local d = self.def
-  if self.spawning > 0 then
-    local k = 1 - self.spawning / self.spawnMax
+  if self.spawning then
+    local k = 1 - self.spawnT / self.spawnMax
     lg.setBlendMode("add")
     lg.setColor(0.7, 0.3, 1, 0.5)
     A.drawC("ring", self.x, self.y, 0, (0.4 + k * 0.5) * self.r / 14, (0.4 + k * 0.5) * self.r / 14 * 0.8)

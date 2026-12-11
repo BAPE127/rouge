@@ -36,7 +36,7 @@ function Boss.new(world, id, diff)
   self.hitFlash = 0
   self.armor = 0
   self.mass = 10
-  self.spawning = 0
+  self.spawning = false
   self.hover = 0
   self.shardsVal = d.shards
   self.sc = 1

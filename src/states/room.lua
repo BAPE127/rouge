@@ -19,7 +19,7 @@ local Items = require("src.data.items")
 local R = {name = "room"}
 local lg = love.graphics
 
-local REWARD_ICON = {boon = "icon.arcane", gear = "icon.chest", coins = "icon.coin", rune = "icon.fire", elite = "icon.n_elite"}
+local REWARD_ICON = {boon = "ricon.arcane", gear = "icon.chest", coins = "icon.coin", rune = "ricon.fire", elite = "icon.n_elite", relic = "icon.relic"}
 local REWARD_COLOR = {boon = {0.6, 0.8, 1}, gear = {1, 0.85, 0.4}, coins = {1, 0.85, 0.3}, rune = {1, 0.5, 0.3}, elite = {1, 0.3, 0.5}}
 
 function R:enter(run, node)
@@ -154,7 +154,7 @@ end
 function R:spawnOrb(kind, x, y)
   local w, run = self.world, self.run
   local col = REWARD_COLOR[kind] or {1, 0.8, 0.5}
-  w:addPickup({kind = "orb", x = x, y = y, vx = 0, vy = 0, icon = REWARD_ICON[kind] or "icon.arcane", color = col, noMagnet = true, onPick = function()
+  w:addPickup({kind = "orb", x = x, y = y, vx = 0, vy = 0, icon = REWARD_ICON[kind] or "ricon.arcane", color = col, noMagnet = true, onPick = function()
     if kind == "boon" then State.push("choice", run, {mode = "boon", choices = run:boonChoices(3)})
     elseif kind == "relic" then State.push("choice", run, {mode = "relic", choices = run:relicChoices(3)})
     elseif kind == "rune" then
@@ -234,7 +234,7 @@ function R:update(dt)
     if self.waveDelay > 0 then self.waveDelay = self.waveDelay - dt
     else
       local alive = w:aliveEnemies()
-      if #alive == 0 or self.waveIdx == 0 then
+      if alive == 0 or self.waveIdx == 0 then
         if self.waveIdx < #self.waves then self:spawnWave() self.waveDelay = 0.8
         else self:onCleared() end
       end

@@ -1,0 +1,216 @@
+-- Headless smoke/bot harness. Run:  RUNEBORN_TEST=smoke RB_SCENARIO=<name> love .
+-- Scenarios: boot | run:<class>:<region>:<type> | ult:<id> | menus | boss:<id> | stress
+local State = require("src.core.state")
+local I = require("src.core.input")
+local FX = require("src.core.fx")
+local A = require("src.core.assets")
+local AU = require("src.core.audio")
+local save = require("src.core.save")
+local H = {}
+
+local co, clock = nil, 0
+local shotN = 0
+local shotPending
+local outDir = os.getenv("RB_OUT") or "shots"
+local botOn = false
+local botT = 0
+local logf = {}
+
+local function log(...) print("[test]", ...) end
+local function wait(s) local t = 0 while t < s do local dt = coroutine.yield() t = t + dt end end
+local function shot(name)
+  shotN = shotN + 1
+  shotPending = name
+end
+H.wait = wait
+
+function love.errorhandler(msg)
+  print("[FATAL] " .. tostring(msg))
+  print(debug.traceback())
+  os.exit(1)
+end
+
+local function topIs(n) local s = State.top() return s and s.name == n end
+
+-- simple combat bot: chase nearest enemy, attack, dodge, ult
+local function bot(dt)
+  local s = State.top()
+  if not s or not s.sc then I.injectClear() return end
+  local p = s.sc.player
+  local w = s.sc.world
+  if p.dead then I.injectClear() return end
+  botT = botT + dt
+  local e = w:nearestEnemy(p.x, p.y, 2000, function(en) return not en.dead and not en.spawning and not en.dummy end)
+  if not e and s.sc.near and s.sc.near == s.door then I.injectClear() I.inject("rightshoulder", true) return end
+  if not e and s.exitOpen and s.door then e = {x = s.door.x, y = s.door.y + 30, dead = false, door = true} end
+  I.injectClear()
+  if e then
+    local d = math.sqrt((e.x - p.x) ^ 2 + (e.y - p.y) ^ 2)
+    local want = e.door and 0 or 70
+    local ax, ay = 0, 0
+    if d > want then ax, ay = (e.x - p.x) / d, (e.y - p.y) / d end
+    -- orbit a bit
+    if not e.door and d < 140 then ax, ay = ax + math.sin(botT * 2) * 0.5, ay + math.cos(botT * 2) * 0.5 end
+    -- stuck detection: sidestep when not making progress
+    s.botLast = s.botLast or {x = p.x, y = p.y, t = 0}
+    s.botLast.t = s.botLast.t + dt
+    if s.botLast.t > 0.5 then
+      if math.abs(p.x - s.botLast.x) + math.abs(p.y - s.botLast.y) < 12 and d > want + 20 then s.botSide = 0.8 s.botDir = (math.random() < 0.5) and 1 or -1 end
+      s.botLast = {x = p.x, y = p.y, t = 0}
+    end
+    if (s.botSide or 0) > 0 then s.botSide = s.botSide - dt ax, ay = -ay * s.botDir + ax * 0.2, ax * s.botDir + ay * 0.2 end
+    I.injectAxis(ax, ay)
+    if not e.door then
+      if math.floor(botT * 8) % 2 == 0 then I.inject("a", true) end
+      if math.floor(botT * 0.9) % 5 == 0 and math.floor(botT * 8) % 7 == 0 then I.inject("b", true) end
+      if math.floor(botT * 0.5) % 4 == 1 then I.inject("x", true) end
+      if p.ultMeter >= p.st.ultCost and math.floor(botT) % 3 == 0 then I.inject("y", true) end
+      if p.hp < p.maxhp * 0.4 then I.inject("leftshoulder", true) end
+    elseif d < 80 then I.inject("rightshoulder", true) end
+  end
+end
+
+local function scenario()
+  local sc = os.getenv("RB_SCENARIO") or "boot"
+  local parts = {}
+  for x in sc:gmatch("[^:]+") do parts[#parts + 1] = x end
+  local kind = parts[1]
+  local Run = require("src.game.run")
+  local D = require("src.game.dungeon")
+  local Enemies = require("src.data.enemies")
+  if kind == "boot" then
+    State.switch("title")
+    wait(1) shot("title")
+    wait(0.3)
+    State.switch("hub")
+    wait(1.5) shot("hub")
+    botOn = false
+    I.inject("a", true) wait(0.1) I.injectClear() wait(0.3) shot("hub_attack")
+    log("boot ok")
+  elseif kind == "run" then
+    local class, region, ntype = parts[2] or "runeblade", parts[3] or "grove", parts[4] or "combat"
+    local dur = tonumber(parts[5] or "25")
+    -- unlock everything for testing
+    for _, id in ipairs(Enemies.regions) do save.data.regionUnlocked[id] = true end
+    local run = Run.new(class, region)
+    run.map = D.generate(run.regionIdx, run.rng)
+    local layer = tonumber(os.getenv("RB_LAYER") or "3")
+    if ntype == "boss" then layer = 7 end
+    local node = run.map.layers[layer][1]
+    node.type = ntype node.reward = "boon" node.seed = 1234
+    run.cur = node
+    State.switch("room", run, node)
+    botOn = true
+    local t = 0
+    local last = -10
+    while t < dur do
+      local dt = coroutine.yield()
+      t = t + dt
+      if t - last > 6 then last = t shot("run") end
+      if math.floor(t) ~= math.floor(t - dt) and State.top() and State.top().sc then
+        local sc = State.top().sc local p = sc.player local mn = 1e9
+        for _, e in ipairs(sc.world.enemies) do if not e.dead then mn = math.min(mn, e.hp) end end
+        local mx_, my_ = I.move() log(string.format("pos=%.0f,%.0f mv=%.2f,%.2f a=%s near=%s exitOpen=%s haz=%s st=%s", p.x, p.y, mx_, my_, tostring(I.down("attack")), tostring(sc.near and sc.near.label), tostring(State.top().exitOpen), tostring(sc.world:inHazard(p.x,p.y)), (function() local k={} for n in pairs(p.status_) do k[#k+1]=n end return table.concat(k,",") end)())) log(string.format("t=%d hp=%.0f state=%s combo=%s enemies=%d minhp=%.0f ult=%.0f", t, p.hp, tostring(p.state), tostring(p.comboIdx), #sc.world.enemies, mn, p.ultMeter))
+      end
+      if topIs("choice") then I.inject("a", true) wait(0.1) I.injectClear() end
+      local s = State.top()
+      if s and s.name == "summary" then log("summary reached", s.kind) break end
+    end
+    shot("final")
+    wait(0.3)
+    local s = State.top()
+    local r = State.top()
+    log("run done; state=" .. tostring(r and r.name) .. " kills=" .. run.kills .. " hp=" .. string.format("%.0f", (run.player and run.player.hp) or -1))
+  elseif kind == "ult" then
+    local id = parts[2] or "cataclysm"
+    save.data.ultUnlocked[id] = true
+    local run = Run.new("runeblade", "grove")
+    run.ult = id
+    local node = {layer = 5, idx = 1, type = "combat", reward = "boon", edges = {}, id = 99, seed = 99}
+    run.map = D.generate(1, run.rng) run.cur = node
+    State.switch("room", run, node)
+    wait(2.0)
+    local s = State.top()
+    s.player.ultMeter = 100
+    wait(0.2)
+    I.inject("y", true) wait(0.12) I.injectClear()
+    for i = 1, 6 do wait(0.45) shot("ult_" .. id) end
+    wait(2.0)
+    log("ult " .. id .. " ok")
+  elseif kind == "menus" then
+    local run = Run.new("runeblade", "grove", {hub = true})
+    run.hub = true
+    for _, n in ipairs({"title", "settings", "gear", "altar", "upgrades", "select", "lore", "regions"}) do
+      State.switch("title") wait(0.2)
+      if n == "title" then wait(0.3) elseif n == "gear" then State.push("gear", run, {hub = true, tab = "equip"}) wait(0.5) shot("menu_gear") State.pop() State.push("gear", run, {hub = true, tab = "smith"})
+      elseif n == "select" then
+        for _, tab in ipairs({"class", "weapon", "ult"}) do State.push("select", run, {hub = true, tab = tab}) wait(0.5) shot("menu_select_" .. tab) State.pop() end
+      else State.push(n, run, {hub = true}) end
+      wait(0.5)
+      shot("menu_" .. n)
+      wait(0.2)
+    end
+    -- map screen
+    local r2 = Run.new("runeblade", "grove")
+    State.switch("map", r2) wait(0.6) shot("menu_map")
+    local sm = State.top()
+    State.switch("summary", r2, "death") wait(1.2) shot("menu_summary")
+    log("menus ok")
+  elseif kind == "stress" then
+    save.data.ultUnlocked.cataclysm = true
+    local run = Run.new("runeblade", "grove")
+    local node = {layer = 6, idx = 1, type = "combat", reward = "boon", edges = {}, id = 99, seed = 5}
+    run.map = D.generate(1, run.rng) run.cur = node
+    State.switch("room", run, node)
+    wait(0.5)
+    local s = State.top()
+    local Enemy = require("src.game.enemy")
+    local w = s.sc.world
+    for i = 1, 36 do
+      local x, y = w:randomFree(s.sc.player.x, s.sc.player.y, 200, 20)
+      w:addEnemy(Enemy.new(w, Enemies.region.grove.pool[i % 5 + 1], x, y, {diff = {hp = 4, dmg = 0.2}, spawnDelay = 0.1}))
+    end
+    s.waves = {{}} s.waveIdx = 1 s.waveDelay = 999
+    botOn = true
+    local t, worst, frames, sum = 0, 0, 0, 0
+    while t < 14 do
+      local dt = coroutine.yield()
+      t = t + dt frames = frames + 1 sum = sum + dt
+      worst = math.max(worst, dt)
+      local p = s.sc.player
+      p.ultMeter = 100 p.hp = p.maxhp
+    end
+    local st = love.graphics.getStats()
+    log(string.format("stress: avg frame %.1f ms, worst %.1f ms, draws %d, enemies left %d, particles %d, fxs %d", sum / frames * 1000, worst * 1000, st.drawcalls, #s.sc.world.enemies, #FX.parts, #FX.fxs))
+    shot("stress")
+    wait(0.3)
+  end
+  log("missing sprites: " .. (function() local n = {} for k in pairs(A.missing) do n[#n + 1] = k end return table.concat(n, ",") end)())
+  log("missing audio: " .. (function() local n = {} for k in pairs(AU.missing or {}) do n[#n + 1] = k end return table.concat(n, ",") end)())
+  log("DONE")
+  love.event.quit(0)
+end
+
+function H.start(M)
+  love.filesystem.createDirectory(outDir)
+  save.data.class = os.getenv("RB_CLASS") or save.data.class
+  co = coroutine.create(scenario)
+end
+
+local startDelay = 0
+function H.update(dt, M)
+  if not co or coroutine.status(co) == "dead" then return end
+  if botOn then bot(dt) end
+  local ok, err = coroutine.resume(co, dt)
+  if not ok then print("[FATAL] scenario error: " .. tostring(err)) print(debug.traceback(co)) os.exit(1) end
+end
+
+function H.afterDraw(M)
+  if shotPending then
+    local name = string.format("%s/%02d_%s.png", outDir, shotN, shotPending)
+    shotPending = nil
+    love.graphics.captureScreenshot(name)
+  end
+end
+
+return H

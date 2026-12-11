@@ -48,7 +48,7 @@ function M:update(dt)
 end
 
 local function nodePos(l, i, n)
-  local x = 150 + (l - 1) * 150
+  local x = 90 + (l - 1) * 118
   local span = 440
   local y = 360 + ((i - 0.5) / n - 0.5) * span
   if n == 1 then y = 360 end
