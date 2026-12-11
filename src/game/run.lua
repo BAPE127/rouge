@@ -47,7 +47,8 @@ function Run.ensureStarterWeapon(classId)
   end
 end
 
-function Run.new(classId, regionId)
+function Run.new(classId, regionId, opts)
+  opts = opts or {}
   local self = setmetatable({}, Run)
   Run.ensureStarterWeapon(classId)
   self.class = classId
@@ -81,7 +82,7 @@ function Run.new(classId, regionId)
   self.found = {}   -- items found this run (for summary)
   -- armory blessing: bonus starting item
   local gl = save.data.upgrades.m_gear or 0
-  if gl > 0 then
+  if gl > 0 and not opts.hub then
     local it = Loot.newItem(self.lootRng, {ilvl = 1, minRarity = 1 + gl, bonus = 0.2})
     table.insert(save.data.stash, it)
     if not self.equipped[it.slot] then Run.equip(classId, it) self.equipped[it.slot] = it end

@@ -12,7 +12,7 @@ local function defaults()
     equipped = {},          -- slot -> item id
     classUnlocked = {reaper = true, runeblade = true, shadowstalker = true, warden = true},
     class = "runeblade",
-    weaponUnlocked = {sword = true, greatsword = true, dagger = true, axe = true, spear = true, scythe = true, staff = true},
+    weaponUnlocked = {sword = true, greatsword = true, dagger = true, scythe = true},
     weaponChoice = {},      -- class -> weapon kind override
     ultUnlocked = {cataclysm = true, bloodmoon = true, singularity = true, worldbreaker = true},
     ultLevel = {},          -- id -> level
@@ -34,7 +34,7 @@ local function defaultSettings()
     master = 0.8, music = 0.6, sfx = 0.9, damageNumbers = true, screenShake = 1.0, hitstop = true, particles = 2, -- 1 low 2 med 3 high
     showFps = false, binds = {}, flash = true,
   }
-}
+end
 S.defaultSettings = defaultSettings
 
 S.data = defaults()
@@ -79,6 +79,7 @@ end
 function S.save() return write("save.dat", S.data) end
 function S.saveSettings() return write("settings.dat", S.settings) end
 function S.reset() S.data = defaults() S.save() end
+function S.tick(dt) S.data.stats.playtime = (S.data.stats.playtime or 0) + dt end
 function S.hasSave() return love.filesystem.getInfo("save.dat") ~= nil end
 
 return S

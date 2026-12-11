@@ -385,6 +385,23 @@ function AI.caster(e, dt, p, w)
 end
 Enemy.AI = AI
 
+-- training dummy: stands still, tracks damage per second, heals when left alone
+AI.dummy = function(self, dt, p, w)
+  self.idleT = (self.idleT or 0) + dt
+  local lost = self.maxhp - self.hp
+  if lost > (self.lastLost or 0) + 0.01 then
+    self.idleT = 0
+    self.combatT = (self.combatT or 0) + dt
+    self.lastLost = lost
+  end
+  if self.idleT > 0.2 and (self.combatT or 0) > 0 then self.combatT = self.combatT + dt end
+  if lost > 0 then
+    self.dps = lost / math.max(1, (self.combatT or 1))
+    if self.idleT > 3 then self.hp = self.maxhp self.lastLost = 0 self.combatT = 0 end
+  end
+  self.faceAng = 0
+end
+
 function Enemy:update(dt)
   local w = self.world
   local p = w.player

@@ -3,6 +3,7 @@ local E = {}
 -- arch: melee fast ranged shield exploder summoner heavy flyer caster
 -- hp/dmg are base values at depth 0; scaled by the director.
 E.def = {
+    dummy = {name = "Training Dummy", spr = "dummy", arch = "dummy", hp = 100000, dmg = 0, speed = 0, r = 18, cost = 99, shards = 0},
   -- ===== Forgotten Grove =====
   thornling = {name = "Thornling", spr = "thornling", arch = "melee", hp = 38, dmg = 8, speed = 105, r = 15, cost = 1, windup = 0.42, range = 46, cd = 1.1, shards = 1, sfx = "enemy_swing"},
   gnashhare = {name = "Gnash Hare", spr = "gnashhare", arch = "fast", hp = 26, dmg = 7, speed = 150, r = 14, cost = 2, windup = 0.3, range = 200, cd = 1.6, shards = 1, dashSpeed = 520},
