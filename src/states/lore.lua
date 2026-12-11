@@ -32,7 +32,7 @@ function L:update(dt)
 end
 
 function L:draw()
-  UI.dim_(0.85)
+  UI.dim_(0.93)
   UI.title("LORE & CHRONICLE", 0, 16, 50)
   local items = {}
   local from = math.max(1, math.min(self.menu.sel - 6, #self.entries - 12))

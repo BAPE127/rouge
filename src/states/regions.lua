@@ -32,7 +32,7 @@ function R:update(dt)
 end
 
 function R:draw()
-  UI.dim_(0.8)
+  UI.dim_(0.92)
   UI.title("THE DUNGEON GATE", 0, 24, 54)
   local cls = Classes[save.data.class]
   local eq = Run.loadout(save.data.class)

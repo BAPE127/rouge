@@ -13,7 +13,7 @@ local lg = love.graphics
 
 local S = {name = "select", overlay = true}
 local TABS = {"class", "weapon", "ult"}
-local TABNAME = {class = "Class", weapon = "Starting Weapon", ult = "Ultimate"}
+local TABNAME = {class = "Class", weapon = "Weapon", ult = "Ultimate"}
 local WEAPON_COST = {sword = 0, greatsword = 0, dagger = 0, scythe = 0, axe = 250, spear = 250, staff = 350}
 local WEAPON_ORDER = {"sword", "greatsword", "dagger", "axe", "spear", "scythe", "staff"}
 local ULT_UPGRADE = {200, 360, 600}  -- cost to reach level 2, 3, 4
@@ -91,7 +91,7 @@ function S:update(dt)
 end
 
 function S:draw()
-  UI.dim_(0.85)
+  UI.dim_(0.93)
   -- tabs
   local x = 340
   for _, t in ipairs(TABS) do

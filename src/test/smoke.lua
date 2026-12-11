@@ -61,7 +61,8 @@ local function bot(dt)
     if (s.botSide or 0) > 0 then s.botSide = s.botSide - dt ax, ay = -ay * s.botDir + ax * 0.2, ax * s.botDir + ay * 0.2 end
     I.injectAxis(ax, ay)
     if not e.door then
-      if math.floor(botT * 8) % 2 == 0 then I.inject("a", true) end
+      if math.floor(botT) % 6 == 5 then I.inject("a", true)   -- hold for charge attacks
+      elseif math.floor(botT * 8) % 2 == 0 then I.inject("a", true) end
       if math.floor(botT * 0.9) % 5 == 0 and math.floor(botT * 8) % 7 == 0 then I.inject("b", true) end
       if math.floor(botT * 0.5) % 4 == 1 then I.inject("x", true) end
       if p.ultMeter >= p.st.ultCost and math.floor(botT) % 3 == 0 then I.inject("y", true) end
@@ -92,6 +93,7 @@ local function scenario()
     local dur = tonumber(parts[5] or "25")
     -- unlock everything for testing
     for _, id in ipairs(Enemies.regions) do save.data.regionUnlocked[id] = true end
+    if os.getenv("RB_WEAPON") then save.data.equipped[class] = nil save.data.weaponChoice[class] = os.getenv("RB_WEAPON") end
     local run = Run.new(class, region)
     run.map = D.generate(run.regionIdx, run.rng)
     local layer = tonumber(os.getenv("RB_LAYER") or "3")
@@ -100,7 +102,23 @@ local function scenario()
     node.type = ntype node.reward = "boon" node.seed = 1234
     run.cur = node
     State.switch("room", run, node)
-    botOn = true
+    botOn = (ntype == "combat" or ntype == "elite" or ntype == "boss")
+    if not botOn then
+      wait(1.0) shot("room_" .. ntype)
+      local rs = State.top()
+      rs.player.run.coins = 500
+      local st = rs.sc.stations[2]
+      st.use(st, rs.sc)
+      wait(0.8) shot("room_" .. ntype .. "_use")
+      if topIs("shop") then
+        for i = 1, 5 do I.inject("a", true) wait(0.1) I.injectClear() wait(0.3) I.inject("dpright", true) wait(0.1) I.injectClear() wait(0.3) end
+        shot("shop_after") wait(0.3)
+        I.inject("b", true) wait(0.1) I.injectClear() wait(0.4)
+      end
+      wait(2.5) shot("room_" .. ntype .. "_after")
+      log("room " .. ntype .. " ok, coins=" .. rs.run.coins .. " hp=" .. string.format("%.0f", rs.player.hp))
+      love.event.quit(0) wait(1)
+    end
     local t = 0
     local last = -10
     while t < dur do
@@ -143,6 +161,32 @@ local function scenario()
     for i = 1, 6 do wait(0.45) shot("ult_" .. id) end
     wait(2.0)
     log("ult " .. id .. " ok")
+  elseif kind == "flow" then
+    -- pure controller-input walkthrough: title -> hub -> gate -> map -> room
+    local function press(b, hold) I.inject(b, true) wait(hold or 0.1) I.injectClear() wait(0.25) end
+    State.switch("title") wait(0.5)
+    press("a") wait(0.6)
+    log("state after title: " .. tostring(State.top().name))
+    I.injectAxis(0, -1) wait(1.35) I.injectClear() wait(0.2)
+    log("near: " .. tostring(State.top().sc.near and State.top().sc.near.label))
+    shot("hub_at_gate")
+    press("rightshoulder") wait(0.5)
+    log("state after interact: " .. tostring(State.top().name))
+    shot("gate_menu")
+    press("a") wait(0.8)
+    log("state after pick region: " .. tostring(State.top().name))
+    shot("map_flow")
+    press("a") wait(1.0)
+    log("state after pick node: " .. tostring(State.top().name))
+    botOn = true
+    local t = 0
+    while t < 40 do
+      local dt = coroutine.yield() t = t + dt
+      if topIs("choice") then press("a") end
+      if topIs("map") then botOn = false press("a") wait(0.8) botOn = true end
+    end
+    log("final state: " .. tostring(State.top().name))
+    shot("flow_end")
   elseif kind == "menus" then
     local run = Run.new("runeblade", "grove", {hub = true})
     run.hub = true

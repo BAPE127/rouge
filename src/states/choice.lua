@@ -32,7 +32,7 @@ function C:update(dt)
 end
 
 function C:draw()
-  UI.dim_(0.7)
+  UI.dim_(0.9)
   local mode = self.o.mode
   local head = mode == "boon" and "Choose a Boon" or (mode == "relic" and "Choose a Relic" or "Choose a Rune")
   UI.title(head, 0, 70, 54)

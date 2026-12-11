@@ -1,0 +1,21 @@
+{
+  "version": 4,
+  "name": "runeborn.zip",
+  "items": ["Runeborn.sh", "runeborn"],
+  "items_opt": [],
+  "attr": {
+    "title": "Runeborn",
+    "porter": "Runeborn project",
+    "desc": "A dark, charming hack-and-slash roguelite. Fight through five regions with seven weapon classes, runic ultimates, loot and permanent upgrades.",
+    "inst": "Unzip into your ports folder. Requires the love_11.5 runtime (PortMaster downloads it on first launch). Saves live in runeborn/conf.",
+    "genres": ["action", "roguelike", "rpg"],
+    "image": {},
+    "rtr": false,
+    "exp": false,
+    "runtime": ["love_11.5"],
+    "availability": "full",
+    "reqs": [],
+    "arch": ["aarch64"],
+    "min_glibc": ""
+  }
+}

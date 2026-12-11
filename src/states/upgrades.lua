@@ -32,7 +32,7 @@ function U:update(dt)
 end
 
 function U:draw()
-  UI.dim_(0.82)
+  UI.dim_(0.92)
   UI.title("UPGRADE SHRINE", 0, 16, 52)
   A.drawC("icon.shard", 60, 54, 0, 0.6, 0.6)
   UI.text(tostring(save.data.shards), 90, 38, 30, {0.8, 0.6, 1})

@@ -38,7 +38,7 @@ function S:update(dt)
 end
 
 function S:draw()
-  UI.dim_(0.7)
+  UI.dim_(0.9)
   UI.title("Wandering Merchant", 0, 24, 48)
   UI.text("Coins: " .. self.run.coins, 0, 84, 28, UI.gold, "center", 1280)
   local cols = 4

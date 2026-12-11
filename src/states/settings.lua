@@ -66,7 +66,7 @@ function S:update(dt)
 end
 
 function S:draw()
-  UI.dim_(0.8)
+  UI.dim_(0.92)
   if self.page == "binds" then
     UI.title("CONTROLS", 0, 50, 56)
     UI.panel(300, 130, 680, 520)

@@ -42,7 +42,7 @@ function R:update(dt)
 end
 
 function R:draw()
-  UI.dim_(0.8)
+  UI.dim_(0.92)
   UI.title("RUNE ALTAR", 0, 20, 52)
   UI.text("Shards: " .. save.data.shards, 40, 30, 26, {0.8, 0.6, 1})
   UI.text("Starting runes carried into each dungeon: " .. #save.data.runeStart .. "/" .. MAXSTART, 0, 84, 22, UI.dim, "center", 1280)
