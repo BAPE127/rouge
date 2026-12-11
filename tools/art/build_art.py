@@ -12,7 +12,17 @@ class Atlas:
     def __init__(s, name, size=2048):
         s.name, s.size = name, size; s.items = []   # (key, img, pivot)
     def add(s, key, img, pivot=None):
-        s.items.append((key, img, pivot if pivot else (img.width / 2, img.height / 2)))
+        pivot = pivot if pivot else (img.width / 2, img.height / 2)
+        # pixel-art pass: halve resolution (engine draws at 2x, nearest filter), crisp alpha, reduced palette
+        w2, h2 = max(1, img.width // 2), max(1, img.height // 2)
+        im = img.resize((w2, h2), Image.LANCZOS)
+        a = np.asarray(im).copy()
+        if s.name in ('units', 'env'):
+            a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
+            a[..., :3] = np.minimum((a[..., :3].astype(np.int32) // 12) * 12 + 6, 255).astype(np.uint8)   # posterize
+        else:
+            a[..., :3] = np.minimum((a[..., :3].astype(np.int32) // 8) * 8 + 4, 255).astype(np.uint8)
+        s.items.append((key, Image.fromarray(a, 'RGBA'), (pivot[0] / 2, pivot[1] / 2)))
     def pack(s):
         pad = 2
         items = sorted(s.items, key=lambda t: -t[1].height)
@@ -93,7 +103,7 @@ def main():
     with open(os.path.join(ROOT, 'src', 'gen', 'rigs.lua'), 'w') as f:
         f.write('-- GENERATED\nreturn {\n')
         for k, r in rigs.items():
-            f.write('  [%r]={neck=%g,sx=%g,sy=%g,hip=%g,size=%g,tail=%s,extra=%s},\n' % (k, r['neck'], r['sx'], r['sy'], r['hip'], r['size'], 'true' if specs.CREATURES[k].get('tail') else 'false', repr(specs.CREATURES[k].get('extra')) if specs.CREATURES[k].get('extra') else 'nil'))
+            f.write('  [%r]={neck=%g,sx=%g,sy=%g,hip=%g,size=%g,tail=%s,extra=%s},\n' % (k, r['neck']/2, r['sx']/2, r['sy']/2, r['hip']/2, r['size'], 'true' if specs.CREATURES[k].get('tail') else 'false', repr(specs.CREATURES[k].get('extra')) if specs.CREATURES[k].get('extra') else 'nil'))
         f.write('}\n')
     for p, (m, s) in pages.items(): print(p, s, len(m))
 
