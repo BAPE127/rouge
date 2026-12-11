@@ -22,22 +22,15 @@ cd "$GAMEDIR"
 
 > "$GAMEDIR/log.txt" && exec > >(tee "$GAMEDIR/log.txt") 2>&1
 
-# Save games and settings live in $GAMEDIR/conf (LOVE writes to $XDG_DATA_HOME/love/runeborn)
+# Save games and settings: LOVE writes below $XDG_DATA_HOME/love/runeborn  ->  runeborn/conf/love/runeborn
 export XDG_DATA_HOME="$GAMEDIR/conf"
+export XDG_CONFIG_HOME="$GAMEDIR/conf"
 mkdir -p "$XDG_DATA_HOME"
 export SDL_GAMECONTROLLERCONFIG="$sdl_controllerconfig"
 
-# LOVE 11.5 runtime provided by PortMaster
-runtime="love_11.5"
-if [ ! -f "$controlfolder/libs/${runtime}.squashfs" ]; then
-  if [ ! -f "$controlfolder/harbourmaster" ]; then
-    pm_message "This port requires the latest PortMaster to run, please go to https://portmaster.games for more info."
-    sleep 5
-    exit 1
-  fi
-  $ESUDO $controlfolder/harbourmaster --quiet --no-check runtime_check "${runtime}.squashfs"
-fi
+$ESUDO chmod 666 /dev/uinput
 
+# LOVE 11.5 runtime provided by PortMaster
 source $controlfolder/runtimes/"love_11.5"/love.txt
 
 $GPTOKEYB "$LOVE_GPTK" -c "$GAMEDIR/runeborn.gptk" &

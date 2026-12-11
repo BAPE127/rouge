@@ -1,5 +1,3 @@
-# RUNEBORN reads the gamepad natively through SDL, so no keyboard mapping is needed.
-# gptokeyb is only started so that the standard PortMaster exit combo (SELECT + START) works.
-# (The game also quits on its own if SELECT + START are held for 1.5 seconds.)
-back = 
-start = 
+# RUNEBORN reads the controller natively through SDL, so no keyboard mapping is needed.
+# gptokeyb is started only so the standard PortMaster exit combo (SELECT + START) is available;
+# the game also quits by itself when SELECT + START are held for 1.5 s.
