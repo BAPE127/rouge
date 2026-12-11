@@ -80,7 +80,7 @@ python3 tools/audio/gen_audio.py
 |---|---|
 | Runs under LÖVE 11.5 on desktop Linux (software GL) | Tested |
 | Syntax check, scripted bot runs of every class, weapon, region, boss and ultimate | Tested |
-| Stress scene (36 enemies + ultimates), desktop software renderer | ~15 ms average frame |
+| Stress scene (36 enemies + ultimate casts), desktop CPU with software GL | ~13 ms avg frame, ~0.3 ms Lua update, ~150 draw calls (not representative of the handheld) |
 | PortMaster launcher modelled on existing LÖVE ports | **Not tested on a device** |
 | Performance on the device's own SoC/GPU | **Not measured** (the stress figure above is a desktop CPU with software GL and does not predict the handheld) |
 | Controller mapping on real TrimUI firmware | **Not tested** (remap screen provided) |
