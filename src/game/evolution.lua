@@ -26,6 +26,15 @@ function E.reqMet(f)
   return true
 end
 
+function E.reqText(f)
+  local r = f.req
+  if not r then return "" end
+  if r.boss then local b = require("src.data.enemies").boss[r.boss] return "Defeat " .. (b and b.name or r.boss) end
+  if r.wins then return "Win " .. r.wins .. (r.wins == 1 and " descent" or " descents") end
+  if r.runs then return "Complete " .. r.runs .. (r.runs == 1 and " run" or " runs") end
+  return ""
+end
+
 function E.reqProgress(f)
   local r = f.req
   if not r then return true end

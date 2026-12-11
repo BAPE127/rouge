@@ -133,7 +133,7 @@ function S:draw()
     if not un then
       local need = c.xp
       UI.text("Requires " .. need .. " XP  (you have " .. Evolution.xp() .. ")", 800, 460, 20, Evolution.xp() >= need and UI.green or UI.red, "left", 410)
-      if c.req then UI.text("Trial: " .. c.reqText .. "  [" .. tostring(Evolution.reqProgress(c)) .. "]", 800, 492, 19, Evolution.reqMet(c) and UI.green or UI.red, "left", 410) end
+      if c.req then UI.text("Trial: " .. Evolution.reqText(c) .. "  [" .. tostring(Evolution.reqProgress(c)) .. "]", 800, 492, 19, Evolution.reqMet(c) and UI.green or UI.red, "left", 410) end
       if id == Evolution.nextForm() then UI.text("Next evolution", 800, 560, 18, UI.gold) end
     else
       UI.text("Skills learned: " .. #(function() local t = {} for _, sk in ipairs(c.skills) do if Evolution.has(sk.id) then t[#t + 1] = 1 end end return t end)() .. "/3", 800, 460, 20, UI.green)

@@ -205,6 +205,7 @@ H.h_judgement = {modDamage = function(p, c, n) if c.target.hp < c.target.maxhp *
 H.h_consecrate = {onDodge = function(p, c, n)
   burst(p, c.x, c.y, 85, 16 + p.run.depth * 2 * n, "celestial", GOLD)
   for _, e in ipairs(p.world:enemiesInCircle(c.x, c.y, 85)) do e:addStatus("burn", 2.5, 4 + 2 * n) end end}
+H.h_scorch = {modDamage = function(p, c, n) if c.target.status and c.target.status.burn then c.dmg = c.dmg * (1 + 0.25 * n) end end}
 H.h_chain = {onCrit = function(p, c, n) chain(p, c.target, 1 + n, c.final * 0.5) end}
 
 -- run a hook event for all active handlers

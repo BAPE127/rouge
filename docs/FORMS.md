@@ -9,11 +9,11 @@ The hero is a mortal **Prophet** chosen by Heaven. Divine Favor (XP) is earned a
 |---|------|----|-------|-------------------------------------|
 | 0 | Prophet | 0 | - | Sword / Cleansing Fire |
 | 1 | Angel | 120 | finish one run | Sword / Host of Swords |
-| 2 | Archangel | 350 | slay Old Gnarl (Grove) | Greatsword / Wrath of Heaven |
-| 3 | Principality | 700 | slay Mother Seraphine | Spear / Lance of Dawn |
-| 4 | Power | 1200 | slay Vulkar | Axe / Trumpet of Judgment |
-| 5 | Virtue | 1900 | slay the Frozen Reliquary guardian | Staff / Martyr's Communion |
-| 6 | Dominion | 2800 | slay the Unblinking (Abyss) | Scythe / Moment of Grace |
+| 2 | Archangel | 350 | defeat Old Gnarl, the Hollow Stag | Greatsword / Wrath of Heaven |
+| 3 | Principality | 700 | defeat Mother Seraphine | Spear / Lance of Dawn |
+| 4 | Power | 1200 | defeat Vulkar, the Molten Warden | Axe / Trumpet of Judgment |
+| 5 | Virtue | 1900 | defeat Queen Rime | Staff / Martyr's Communion |
+| 6 | Dominion | 2800 | defeat The Unblinking | Scythe / Moment of Grace |
 | 7 | Thrones | 4000 | win 1 descent | Greatsword / Halo of Ruin |
 | 8 | Cherubim | 5600 | win 3 descents | Daggers / Thunder of the Host |
 | 9 | Seraphim | 7500 | win 5 descents | Sword / Divine Convergence |

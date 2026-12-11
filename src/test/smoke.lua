@@ -79,7 +79,24 @@ local function scenario()
   local Run = require("src.game.run")
   local D = require("src.game.dungeon")
   local Enemies = require("src.data.enemies")
-  if kind == "ascend" then
+  if kind == "faces" then
+    local Puppet = require("src.game.puppet")
+    State.register("facesdbg", {t = 0, update = function(self, dt) self.t = self.t + dt end,
+      draw = function(self)
+        love.graphics.setColor(0.07, 0.05, 0.06, 1) love.graphics.rectangle("fill", 0, 0, 1280, 720)
+        for k, f in ipairs({1, -1}) do
+          Puppet.draw("p_form2", 320 + (k - 1) * 640, 480, {sc = 3, t = 1, state = "attack", atk = 0.6, face = f, speed = 0, weapon = {spr = "w.sword", scale = 0.9, angle = f == 1 and 0.4 or math.pi - 0.4}})
+        end
+      end})
+    State.switch("facesdbg") wait(0.4) shot("faces") log("faces ok")
+  elseif kind == "migrate" then
+    local save_ = require("src.core.save")
+    log(string.format("migrated: v%s class=%s unlocked=%s xp=%s shards=%s", tostring(save_.data.version), save_.data.class, tostring(save_.data.classUnlocked.prophet), tostring(save_.data.xp), tostring(save_.data.shards)))
+    State.switch("hub") wait(0.5)
+    local pl = State.top().sc.player
+    log("hub weapon: " .. tostring(pl.weapon and pl.weapon.item and pl.weapon.item.name) .. " kind=" .. tostring(pl.weapon and pl.weapon.id))
+    log("migrate ok")
+  elseif kind == "ascend" then
     local save_ = require("src.core.save")
     local Ev = require("src.game.evolution")
     save_.data.xp = 9000 save_.data.stats.runs = 3 save_.data.stats.wins = 6

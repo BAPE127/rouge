@@ -100,7 +100,7 @@ local function drawPx(id, x, y, o, rig)
     end
     local fa, fb = footA, footB
     put("foot", -rig.hip + fa, 0, false) put("foot", rig.hip + fb, 0, false)
-    put("arm", -rig.sx, -rig.sy, false, armA * face)
+    put("arm", -rig.sx, -rig.sy, false, armA)
     put("body", 0, 0, false)
     put("head", headOff, -rig.neck, false)
     if not flashPass then
@@ -110,7 +110,7 @@ local function drawPx(id, x, y, o, rig)
         lg.setBlendMode("add") lg.setColor(1, 0.9, 0.5, 0.35 * alpha) put("halo", 0, hy, false) lg.setBlendMode("alpha") lg.setColor(tr, tg, tb, alpha)
       end
     end
-    put("arm", rig.sx, -rig.sy, false, armB * face)
+    put("arm", rig.sx, -rig.sy, false, armB)
     if rig.shield and not flashPass then put("shield", rig.sx + 4, -rig.sy + 9, false) end
     if flashPass then lg.setBlendMode("alpha") end
   end

@@ -428,7 +428,7 @@ def shield(f):
 # ---------------------------------------------------------------- wings ------------------------------------------------------
 def wing(f, L, ba, frame):
     """one wing (pointing left) with its root at the right edge; ba = bone angle in degrees (0 = left, 90 = up)"""
-    L = int(L * 1.3)
+    L = int(L * 1.05)
     W = int(L * 1.5) + 24
     p = Px(W, W)
     rx, ry = W - 8, W // 2 + (4 if ba < 40 else 0)
