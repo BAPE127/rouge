@@ -104,7 +104,7 @@ local function scenario()
     State.switch("hub") wait(0.4)
     wait(2.4) shot("asc_charge") wait(1.5) shot("asc_flash") wait(1.4) shot("asc_reveal") wait(1.4)
     I.inject("a", true) wait(0.1) I.injectClear() wait(0.6)
-    log("class now " .. save_.data.class .. " pending " .. tostring(Ev.pending()))
+    log("class now " .. save_.data.class .. " pending " .. tostring((Ev.pending())))
     for i = 1, 9 do local pnd = Ev.pending() if pnd then Ev.unlock(pnd) end end
     log("after all: " .. save_.data.class .. " points " .. Ev.points())
     State.push("select", nil, {hub = true, tab = "class"}) wait(0.5) shot("form_tab")
