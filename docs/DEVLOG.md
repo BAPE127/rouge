@@ -53,3 +53,13 @@
 - Not yet done: demon enemies, hell regions, darker "Doom" world, holy weapon sprites (weapon sprites are still the old style),
   holy ultimate VFX recolour beyond the palette change, audio. Enemy/boss/tile art is still the earlier soft style.
 - Plugins: SpriteCook was installed but needs the user to authorise it; nothing from outside tools is used in the shipped art yet.
+
+
+## Session: Pixel hell
+- Restyled everything to pixel art: `pixel_demons.py` (27 demons, 5 bosses incl. a fallen-angel Seraphine built from the hero wing generator),
+  `pixel_env.py` (6 tilesets x floor/wall/wallface/hazard, 18 props, 13 stations, hell-mouth gate), `pixel_weapons.py` (7 holy weapons).
+- Puppet px mode now handles tails, hounds, head offsets, generic wings and fractional scale; weapons are drawn at integer scale with the angle quantised to 15 deg.
+- Characters shrunk to 70% after feedback that they were too big for the map (box filter + hard alpha at build time; rig offsets scaled to match).
+- FX/glyph atlases: 4 alpha levels with Bayer dither. Lighting: 640x360 light map multiplied over the world; spell effects and particles are drawn after it so holy magic shines.
+- Theme: regions, demons, bosses and lore renamed (ids unchanged so saves keep working); hub is "The Sanctuary".
+- Still open: UI frame art, redrawn ultimate rune layers, frame-by-frame animation, music/audio re-theme (audio never auditioned), balance, any hardware test.

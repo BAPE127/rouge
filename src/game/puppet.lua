@@ -126,10 +126,10 @@ local function drawPx(id, x, y, o, rig)
   if w then
     local hx = bx + face * rig.sx * K * 0.9
     local hy = by - rig.sy * K * 0.45
-    local ang = w.angle
+    local ang = floor(w.angle / (math.pi / 12) + 0.5) * (math.pi / 12)   -- quantise to 15deg so rotated pixels stay tidy
     lg.setColor(tr, tg, tb, alpha)
     local sy = cos(ang) < 0 and -1 or 1
-    A.draw(w.spr, hx + (w.dx or 0), hy + (w.dy or 0), ang, w.scale * 0.44 * s, w.scale * 0.44 * s * sy)
+    A.draw(w.spr, snap(hx + (w.dx or 0)), snap(hy + (w.dy or 0)), ang, s, s * sy)
   end
   lg.setColor(1, 1, 1, 1)
   return bx, by - rig.sy * K

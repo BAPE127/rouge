@@ -128,7 +128,8 @@ function S:drawLight(w)
   end
   for i = 1, #w.enemies do
     local e = w.enemies[i]
-    if e.def and e.def.color then light(e.x, e.y - 14, e.def.color, 1.0, 0.6) end
+    local ec = (e.bdef and e.bdef.color) or (e.def and e.def.color)
+    if ec then light(e.x, e.y - 14, ec, e.boss and 2.4 or 1.0, e.boss and 0.85 or 0.6) end
   end
   local pl = w.player
   if pl then
@@ -151,7 +152,7 @@ function S:draw()
   lg.push()
   lg.scale(0.5)
   lg.translate(FX.ox or 0, FX.oy or 0)
-  w:draw()
+  w:draw(nil, nil, true)
   lg.pop()
   lg.setCanvas(prev)
   local lc = self:drawLight(w)
@@ -160,6 +161,11 @@ function S:draw()
   lg.setColor(1, 1, 1, 1)
   lg.draw(lc, 0, 0)
   lg.setBlendMode("alpha")
+  lg.push()
+  lg.scale(0.5)
+  lg.translate(FX.ox or 0, FX.oy or 0)
+  w:drawTop()
+  lg.pop()
   lg.setCanvas(prev)
   lg.setColor(1, 1, 1, 1)
   lg.draw(RB.worldCanvas, 0, 0, 0, 2, 2)

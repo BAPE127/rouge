@@ -21,7 +21,7 @@ Written in Lua for the LÖVE 11.5 runtime that PortMaster already ships.
 * 8 elemental runes with ranks and 8 rare combinations; boons, relics, shops, shrines, treasure vaults.
 * Procedural loot: 8 equipment slots, 6 rarities, 12 affixes, 5 equipment sets, 17 unique legendary/mythic items,
   blacksmith enhancement.
-* 5 regions (Forgotten Grove, Hollow Cathedral, Ashen Depths, Frozen Reliquary, Abyssal Sanctum), 26 enemy types plus elites,
+* 5 regions (Charnel Reach, Profaned Cathedral, Furnace Pits, Cocytus, Void Throne), 26 enemy types plus elites,
   and 5 scripted multi-phase bosses.
 * Branching dungeon map, walkable hub with training dummies, permanent upgrade shrine, rune altar, ultimate sanctum.
 * Pixel-art look (assets are generated at low resolution and drawn with nearest-neighbour scaling), fully controller driven.

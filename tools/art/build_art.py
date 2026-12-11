@@ -2,7 +2,7 @@
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
-import creatures, specs, fx, env, pixel_hero, pixel_demons, pixel_env, re
+import creatures, specs, fx, env, pixel_hero, pixel_demons, pixel_env, pixel_weapons, re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'assets', 'gfx')
@@ -23,7 +23,16 @@ class Atlas:
             a[..., 3] = np.where(a[..., 3] > 110, 255, 0)
             a[..., :3] = np.minimum((a[..., :3].astype(np.int32) // 12) * 12 + 6, 255).astype(np.uint8)   # posterize
         else:
-            a[..., :3] = np.minimum((a[..., :3].astype(np.int32) // 8) * 8 + 4, 255).astype(np.uint8)
+            a[..., :3] = np.minimum((a[..., :3].astype(np.int32) // 16) * 16 + 8, 255).astype(np.uint8)
+            if s.name in ('fx', 'glyph') and not key.startswith(('pglow', 'ricon', 'icon')):
+                # hard-edged pixel look: 4 alpha levels with an ordered (Bayer) dither instead of smooth gradients
+                B = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], np.float32) / 16.0
+                hh, ww = a.shape[:2]
+                th = np.tile(B, (hh // 4 + 1, ww // 4 + 1))[:hh, :ww]
+                af = a[..., 3].astype(np.float32) / 255.0
+                lv = np.floor(af * 3.6 + th * 0.9) / 4.0
+                lv = np.where(af < 0.14, 0, lv)
+                a[..., 3] = (np.clip(lv, 0, 1) * 255).astype(np.uint8)
         s.items.append((key, Image.fromarray(a, 'RGBA'), (pivot[0] / 2, pivot[1] / 2)))
     def pack(s):
         pad = 2
@@ -83,7 +92,7 @@ def main():
             im, pv = shrink(im, pv); A.add('%s.%s' % (cid, pn), im, pv, raw=True)
         print('pixel hero', cid, flush=True)
     for wk in ('sword', 'greatsword', 'dagger', 'axe', 'spear', 'scythe', 'staff'):
-        im, pv = fx.weapon_img(wk); A.add('w.' + wk, im, pv)
+        im, pv = pixel_weapons.make(wk); A.add('w.' + wk, im, pv, raw=True)
     shadow = radial(96, 40, 1.2, (0, 0, 0)); a = np.asarray(shadow).copy(); a[..., 3] = (a[..., 3] * 0.55).astype(np.uint8); A.add('shadow', Image.fromarray(a, 'RGBA'))
     pages['units'] = A.pack()
     # ---- fx atlas ----
@@ -108,7 +117,8 @@ def main():
     for k in ('helm', 'chest', 'gloves', 'boots', 'amulet', 'ring', 'relic', 'heart', 'shard', 'coin', 'ember', 'potion', 'n_combat', 'n_elite', 'n_shop', 'n_heal', 'n_treasure', 'n_boss', 'n_event'):
         F.add('icon.' + k, fx.icon(k))
     for wk in ('sword', 'greatsword', 'dagger', 'axe', 'spear', 'scythe', 'staff'):
-        im, pv = fx.weapon_img(wk); im2 = im.copy(); im2.thumbnail((56, 56), Image.LANCZOS); F.add('icon.w_' + wk, im2)
+        im, pv = pixel_weapons.make(wk); f_ = max(1, min(48 // im.width, 48 // im.height)) if max(im.size) < 48 else 1
+        F.add('icon.w_' + wk, im.resize((im.width * f_, im.height * f_), Image.NEAREST), raw=True)
     pages['fx'] = F.pack()
     # ---- glyph atlas ----
     G = Atlas('glyph')

@@ -333,7 +333,7 @@ function W:buildFloor()
 end
 
 local drawList = {}
-function W:draw(camx, camy)
+function W:draw(camx, camy, noTop)
   if self.floorDirty then self:buildFloor() end
   lg.setColor(1, 1, 1, 1)
   lg.push()
@@ -363,6 +363,12 @@ function W:draw(camx, camy)
     else d.o:draw() end
   end
   for i = 1, #self.projectiles do Combat.drawProjectile(self.projectiles[i]) end
+  if not noTop then self:drawTop() end
+  lg.setColor(1, 1, 1, 1)
+end
+
+-- unlit layer: spell effects and particles shine over the darkness
+function W:drawTop()
   FX.drawEffects("top")
   FX.drawParticles()
   lg.setColor(1, 1, 1, 1)

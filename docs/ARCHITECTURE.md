@@ -42,6 +42,10 @@ mutates gameplay state.
    chunky pixel-art look.
 3. HUD, menus, text and damage numbers are drawn at full logical resolution over the top.
 4. Floors are pre-rendered once per room (`World:buildFloor`).
+   Lighting: `Scene:drawLight` builds a 640×360 light map (per-region ambient + additive glows from the hero, stations, lava/braziers,
+   projectiles, enemies, bosses) and multiplies it over the world canvas; spell effects/particles (`World:drawTop`) are drawn after it.
+   Art: `tools/art/pixel_hero.py`, `pixel_demons.py`, `pixel_env.py`, `pixel_weapons.py` draw raw pixel sprites (no resampling); `build_art.py`
+   shrinks characters to 70% (`SPRITE_SCALE`) and dithers FX alpha.
 5. Particle counts are capped by the Particle Detail setting; effect objects are pooled by simple list compaction.
 
 ## Data-driven content

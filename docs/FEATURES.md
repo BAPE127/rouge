@@ -40,8 +40,9 @@ shrines, treasure rooms, elites, 5 bosses, permanent upgrades (11), difficulty s
 
 ## Classes
 - ✅ 10 evolution forms Prophet -> Seraphim (XP + trial gated, own pixel-art sprite, passive, ultimate, 3 skills each; replaces the old class roster - see docs/FORMS.md)
-- ⚠️ Pixel-art restyle so far covers the PLAYER only. Enemies, bosses, props and tiles still use the earlier soft-shaded style and the world is still the bright Runeborn palette; the demon/hell re-theme is the next phase.
-- ✅ Unlockable: The Tempest (staff; boss unlock: Mother Seraphine; faster specials, ult on kill) and The Vanguard (spear; boss unlock: Vulkar; Momentum damage buff after dodging)
+- ✅ Pixel-art restyle: hero (10 forms), 27 demons + 5 bosses, hell tilesets (floor/wall/hazard), props, stations and holy weapons are hand-built pixel art (`pixel_hero/demons/env/weapons.py`). Effects and rune glyphs are dithered to 4 alpha levels. ⚠️ Not restyled: UI frames/fonts and projectile/pickup icons keep the earlier look; ultimate rune layers are only pixel-quantised, not redrawn; animation is procedural (pose + bob), not frame-by-frame.
+- ✅ Hell theme: Charnel Reach, Profaned Cathedral, Furnace Pits, Cocytus, Void Throne; demon enemy/boss renames; sanctuary hub with a hell-mouth dungeon gate; real-time light map (dark ambient per region, hero + holy effects shine over it)
+- ⚠️ Enemy elite size multipliers draw pixel sprites at non-integer scale (slightly uneven pixels); characters are shrunk to 70% (box-filtered, hard alpha) to fit the arena
 
 ## Content
 - ✅ 5 regions with distinct tilesets, enemy pools, music, boss

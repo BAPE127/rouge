@@ -83,7 +83,7 @@ end
 function H:draw()
   self.sc:draw()
   local p = self.sc.player
-  Hud.draw(self.sc, {title = "The Hollow Hearth", sub = "Soul Shards: " .. save.data.shards, hint = "Walk to a station and press " .. I.label("interact") .. "   -   Try your build on the dummies"})
+  Hud.draw(self.sc, {title = "The Sanctuary", sub = "Soul Shards: " .. save.data.shards, hint = "Walk to a station and press " .. I.label("interact") .. "   -   Try your build on the dummies"})
   for _, e in ipairs(self.sc.world.enemies) do
     if e.dummy and e.dps and e.hp < e.maxhp then UI.text(string.format("%.0f dps", e.dps), e.x - 50, e.y - 90, 20, UI.gold, "center", 100) end
   end
