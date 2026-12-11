@@ -2,7 +2,7 @@
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
-import creatures, specs, fx, env, pixel_hero
+import creatures, specs, fx, env, pixel_hero, pixel_demons
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'assets', 'gfx')
@@ -57,10 +57,10 @@ def main():
     # ---- units atlas ----
     A = Atlas('units')
     rigs = {}
-    for cid, sp in specs.CREATURES.items():
-        parts, rig = creatures.make_creature(sp); rigs[cid] = rig
-        for pn, (im, pv) in parts.items(): A.add('%s.%s' % (cid, pn), im, pv)
-        print('creature', cid, flush=True)
+    for cid, (parts, rig) in pixel_demons.make_all().items():
+        rigs[cid] = {'lua': pixel_demons.lua_rig(rig)}
+        for pn, (im, pv) in parts.items(): A.add('%s.%s' % (cid, pn), im, pv, raw=True)
+        print('pixel demon', cid, flush=True)
     for cid, (parts, rig) in pixel_hero.make_forms().items():
         rigs[cid] = rig
         for pn, (im, pv) in parts.items(): A.add('%s.%s' % (cid, pn), im, pv, raw=True)

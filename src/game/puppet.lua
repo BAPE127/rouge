@@ -93,25 +93,30 @@ local function drawPx(id, x, y, o, rig)
       for i = rig.wings, 1, -1 do
         for sd = -1, 1, 2 do
           lg.setColor(tr, tg, tb, alpha)
-          lg.push() lg.translate(bx + sd * 3 * K, by - (rig.sy + 1) * K) lg.scale(-sd * (face == 1 and 1 or 1), 1)
+          lg.push() lg.translate(bx + sd * 3 * K, by - ((rig.wy and rig.wy > 0) and rig.wy or (rig.sy + 1)) * K) lg.scale(-sd, 1)
           A.draw(id .. ".wing" .. i .. "_" .. wf, 0, 0, 0, s, s) lg.pop()
         end
       end
     end
     local fa, fb = footA, footB
+    local aA, aB = armA, armB
+    if rig.hound then aA, aB = armA * 0.35, armB * 0.35 end
+    if rig.tail and not flashPass then
+      put("tail_" .. (floor(t * 3.2) % 2), -(rig.tx or 6), -(rig.ty or 14), false)
+    end
     put("foot", -rig.hip + fa, 0, false) put("foot", rig.hip + fb, 0, false)
-    put("arm", -rig.sx, -rig.sy, false, armA)
+    put("arm", -rig.sx, -rig.sy, false, aA)
     put("body", 0, 0, false)
-    put("head", headOff, -rig.neck, false)
+    if not rig.nohead then put("head", headOff + (rig.hx or 0), -rig.neck, false) end
     if not flashPass then
       if rig.halo then
-        local hy = -(rig.neck + 35) + (ph == 1 and -1 or 0)
+        local hy = (rig.hy and -rig.hy or -(rig.neck + 35)) + (ph == 1 and -1 or 0)
         lg.setColor(1, 0.95, 0.75, alpha) put("halo", 0, hy, false)
         lg.setBlendMode("add") lg.setColor(1, 0.9, 0.5, 0.35 * alpha) put("halo", 0, hy, false) lg.setBlendMode("alpha") lg.setColor(tr, tg, tb, alpha)
       end
     end
-    put("arm", rig.sx, -rig.sy, false, armB)
-    if rig.shield and not flashPass then put("shield", rig.sx + 4, -rig.sy + 9, false) end
+    put("arm", rig.sx, -rig.sy, false, aB)
+    if rig.shield and not flashPass then put("shield", rig.sx + (rig.sdx or 4), -rig.sy + (rig.sdy or 9), false) end
     if flashPass then lg.setBlendMode("alpha") end
   end
   parts(false)

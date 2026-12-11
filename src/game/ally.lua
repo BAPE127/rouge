@@ -68,7 +68,7 @@ end
 function Ally:draw()
   local k = math.min(1, self.life / 0.5)
   lg.setColor(1, 1, 1, 1)
-  Puppet.draw("phantom", self.x, self.y, {face = self.face, t = self.t, state = self.state == "strike" and "attack" or "walk", speed = 0.8, atk = 0.5, alpha = 0.7 * k, glow = {0.4, 0.9, 1, 0.5},
+  Puppet.draw("p_form2", self.x, self.y, {tint = {0.7, 0.9, 1}, face = self.face, t = self.t, state = self.state == "strike" and "attack" or "walk", speed = 0.8, atk = 0.5, alpha = 0.7 * k, glow = {0.4, 0.9, 1, 0.5},
     weapon = {spr = "w.sword", scale = 0.9, angle = self.face > 0 and -0.6 or math.pi + 0.6}})
 end
 
