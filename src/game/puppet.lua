@@ -129,7 +129,7 @@ local function drawPx(id, x, y, o, rig)
     local ang = w.angle
     lg.setColor(tr, tg, tb, alpha)
     local sy = cos(ang) < 0 and -1 or 1
-    A.draw(w.spr, hx + (w.dx or 0), hy + (w.dy or 0), ang, w.scale * 0.62 * s, w.scale * 0.62 * s * sy)
+    A.draw(w.spr, hx + (w.dx or 0), hy + (w.dy or 0), ang, w.scale * 0.44 * s, w.scale * 0.44 * s * sy)
   end
   lg.setColor(1, 1, 1, 1)
   return bx, by - rig.sy * K

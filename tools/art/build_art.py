@@ -2,7 +2,7 @@
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
-import creatures, specs, fx, env, pixel_hero, pixel_demons
+import creatures, specs, fx, env, pixel_hero, pixel_demons, pixel_env, re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'assets', 'gfx')
@@ -52,18 +52,35 @@ def lua_table(pages):
     lines.append('}')
     return '\n'.join(lines)
 
+SPRITE_SCALE = 0.7   # characters vs. the map: the arena is fixed, so shrink the cast
+RIGKEYS = ('neck', 'sx', 'sy', 'hip', 'top', 'hx', 'wy', 'wx', 'tx', 'ty', 'hy', 'sdx', 'sdy')
+
+def shrink(im, pv, f=SPRITE_SCALE):
+    w, h = max(1, round(im.width * f)), max(1, round(im.height * f))
+    a = np.asarray(im.resize((w, h), Image.BOX)).copy()
+    a[..., 3] = np.where(a[..., 3] > 120, 255, 0)
+    return Image.fromarray(a, 'RGBA'), (pv[0] * f, pv[1] * f)
+
+def shrink_lua(s, f=SPRITE_SCALE):
+    def rep(m):
+        k, v = m.group(1), m.group(2)
+        return '%s=%d' % (k, round(float(v) * f)) if k in RIGKEYS else m.group(0)
+    return re.sub(r'(\b[a-z]+)=(-?\d+(?:\.\d+)?)', rep, s)
+
 def main():
     pages = {}
     # ---- units atlas ----
     A = Atlas('units')
     rigs = {}
     for cid, (parts, rig) in pixel_demons.make_all().items():
-        rigs[cid] = {'lua': pixel_demons.lua_rig(rig)}
-        for pn, (im, pv) in parts.items(): A.add('%s.%s' % (cid, pn), im, pv, raw=True)
+        rigs[cid] = {'lua': shrink_lua(pixel_demons.lua_rig(rig))}
+        for pn, (im, pv) in parts.items():
+            im, pv = shrink(im, pv); A.add('%s.%s' % (cid, pn), im, pv, raw=True)
         print('pixel demon', cid, flush=True)
     for cid, (parts, rig) in pixel_hero.make_forms().items():
-        rigs[cid] = rig
-        for pn, (im, pv) in parts.items(): A.add('%s.%s' % (cid, pn), im, pv, raw=True)
+        rig = dict(rig); rig['lua'] = shrink_lua(rig['lua']); rigs[cid] = rig
+        for pn, (im, pv) in parts.items():
+            im, pv = shrink(im, pv); A.add('%s.%s' % (cid, pn), im, pv, raw=True)
         print('pixel hero', cid, flush=True)
     for wk in ('sword', 'greatsword', 'dagger', 'axe', 'spear', 'scythe', 'staff'):
         im, pv = fx.weapon_img(wk); A.add('w.' + wk, im, pv)
@@ -101,14 +118,15 @@ def main():
     pages['glyph'] = G.pack()
     # ---- env atlas ----
     E = Atlas('env')
-    for rg in env.REGIONS:
-        for v in range(4): E.add('floor.%s.%d' % (rg, v), env.tile_floor(rg, v))
-        E.add('wall.%s' % rg, env.tile_wall(rg)); E.add('wallface.%s' % rg, env.tile_wall(rg, face=True))
-        for i in (1, 2, 3): E.add('prop.%s.%d' % (rg, i), env.prop(rg, i), (36, 112))
-        if rg != 'hub': E.add('haz.%s' % rg, env.hazard_tile(rg))
+    for rg in pixel_env.PAL:
+        for v in range(4): E.add('floor.%s.%d' % (rg, v), pixel_env.tile_floor(rg, v), raw=True)
+        E.add('wall.%s' % rg, pixel_env.tile_wall(rg), raw=True); E.add('wallface.%s' % rg, pixel_env.tile_wall(rg, True), raw=True)
+        for i in (1, 2, 3):
+            im, pv = pixel_env.prop(rg, i); E.add('prop.%s.%d' % (rg, i), im, pv, raw=True)
+        E.add('haz.%s' % rg, pixel_env.tile_hazard('grove' if rg == 'hub' else rg), raw=True)
         print('env', rg, flush=True)
-    for s_ in env.STRUCTS:
-        im = env.structure(s_); E.add('s.' + s_, im, (im.width / 2, im.height - 6))
+    for s_ in pixel_env.STRUCTS:
+        im, pv = pixel_env.structure(s_); E.add('s.' + s_, im, pv, raw=True)
     pages['env'] = E.pack()
     with open(os.path.join(ROOT, 'src', 'gen', 'atlas.lua'), 'w') as f: f.write(lua_table(pages))
     # rigs

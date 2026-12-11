@@ -77,6 +77,71 @@ function S:update(dt)
   return gdt
 end
 
+-- ---------------------------------------------------------------------------------------------------------------------
+-- lighting: a 640x360 light map (ambient + additive glows) multiplied over the world canvas. Dark, gritty, with the hero as a torch.
+local AMBIENT = {grove = {0.34, 0.22, 0.22}, cathedral = {0.30, 0.25, 0.40}, ashen = {0.42, 0.24, 0.17}, frozen = {0.28, 0.38, 0.55},
+  abyss = {0.22, 0.15, 0.36}, hub = {0.66, 0.55, 0.46}}
+local SLIGHT = {
+  ["s.gate"] = {1, 0.28, 0.12, 3.0}, ["s.brazier"] = {1, 0.5, 0.15, 2.2}, ["s.crystal"] = {1, 0.9, 0.5, 2.4}, ["s.altar"] = {1, 0.8, 0.4, 1.8},
+  ["s.shrine"] = {1, 0.85, 0.45, 2.0}, ["s.anvil"] = {1, 0.5, 0.15, 1.5}, ["s.stall"] = {1, 0.6, 0.25, 1.7}, ["s.door_open"] = {1, 0.8, 0.4, 1.6},
+  ["s.door_closed"] = {1, 0.2, 0.15, 1.1}, ["s.chest_open"] = {1, 0.85, 0.4, 1.2}, ["s.chest"] = {0.8, 0.2, 0.15, 0.8}, ["s.mirror"] = {0.5, 0.7, 1, 1.5}, ["s.book"] = {1, 0.85, 0.5, 1.1},
+}
+local PLIGHT = {
+  ["prop.ashen.1"] = {1, 0.45, 0.12, 1.5}, ["prop.ashen.2"] = {1, 0.5, 0.14, 2.2}, ["prop.ashen.3"] = {1, 0.45, 0.12, 1.0},
+  ["prop.grove.1"] = {1, 0.15, 0.1, 0.9}, ["prop.grove.2"] = {1, 0.2, 0.1, 0.8}, ["prop.cathedral.1"] = {1, 0.2, 0.3, 0.9}, ["prop.cathedral.2"] = {1, 0.2, 0.25, 0.8},
+  ["prop.cathedral.3"] = {1, 0.2, 0.2, 0.7}, ["prop.frozen.1"] = {0.5, 0.85, 1, 1.5}, ["prop.frozen.2"] = {0.5, 0.8, 1, 1.2}, ["prop.frozen.3"] = {0.5, 0.8, 1, 0.9},
+  ["prop.abyss.1"] = {0.8, 0.25, 1, 1.5}, ["prop.abyss.2"] = {0.9, 0.3, 0.8, 1.6}, ["prop.abyss.3"] = {0.8, 0.25, 1, 1.0},
+  ["prop.hub.1"] = {1, 0.8, 0.4, 2.2}, ["prop.hub.2"] = {1, 0.75, 0.35, 1.4}, ["prop.hub.3"] = {1, 0.9, 0.55, 1.6},
+}
+local lightCanvas
+function S:drawLight(w)
+  if not lightCanvas then lightCanvas = lg.newCanvas(640, 360) lightCanvas:setFilter("nearest", "nearest") end
+  local amb = AMBIENT[w.tileset] or AMBIENT.grove
+  local B = 1.45
+  amb = {math.min(1, amb[1] * B), math.min(1, amb[2] * B), math.min(1, amb[3] * B)}
+  lg.setCanvas(lightCanvas)
+  lg.clear(amb[1], amb[2], amb[3], 1)
+  lg.push()
+  lg.scale(0.5)
+  lg.translate(FX.ox or 0, FX.oy or 0)
+  lg.setBlendMode("add")
+  local t = self.t or 0
+  local function light(x, y, c, sc, a)
+    lg.setColor(c[1], c[2], c[3], a or 1)
+    A.drawC("pglow", x, y, 0, sc, sc)
+  end
+  for i = 1, #w.structs do
+    local st = w.structs[i]
+    local sp = type(st.spr) == "function" and st.spr(st) or st.spr
+    local L = sp and SLIGHT[sp]
+    if L then light(st.x, st.y - 24, L, L[4] * (1 + 0.04 * math.sin(t * 7 + st.x)), 0.9) end
+  end
+  for i = 1, #w.props do
+    local pr = w.props[i]
+    local L = PLIGHT[pr.spr]
+    if L then light(pr.x, pr.y - 20, L, L[4] * (1 + 0.05 * math.sin(t * 5 + pr.x)), 0.8) end
+  end
+  for i = 1, #w.projectiles do
+    local pj = w.projectiles[i]
+    local c = pj.color or {1, 0.7, 0.4}
+    light(pj.x, pj.y, c, 1.1, 0.9)
+  end
+  for i = 1, #w.enemies do
+    local e = w.enemies[i]
+    if e.def and e.def.color then light(e.x, e.y - 14, e.def.color, 1.0, 0.6) end
+  end
+  local pl = w.player
+  if pl then
+    local g = pl.cls and pl.cls.glow or {1, 0.9, 0.6}
+    light(pl.x, pl.y - 26, {1, 0.92, 0.7}, 3.4 + 0.1 * math.sin(t * 4), 1.0)
+    light(pl.x, pl.y - 26, {g[1], g[2], g[3]}, 1.4, 0.6)
+  end
+  lg.setBlendMode("alpha")
+  lg.pop()
+  lg.setCanvas()
+  return lightCanvas
+end
+
 function S:draw()
   local RB = _G.RB
   local w = self.world
@@ -88,6 +153,13 @@ function S:draw()
   lg.translate(FX.ox or 0, FX.oy or 0)
   w:draw()
   lg.pop()
+  lg.setCanvas(prev)
+  local lc = self:drawLight(w)
+  lg.setCanvas(RB.worldCanvas)
+  lg.setBlendMode("multiply", "premultiplied")
+  lg.setColor(1, 1, 1, 1)
+  lg.draw(lc, 0, 0)
+  lg.setBlendMode("alpha")
   lg.setCanvas(prev)
   lg.setColor(1, 1, 1, 1)
   lg.draw(RB.worldCanvas, 0, 0, 0, 2, 2)
