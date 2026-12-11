@@ -27,9 +27,11 @@ PAL = {
     'ember':  Pal('#a8401c', '#e0702a', '#3a2a2a', '#fff070', '#4a3a36', '#ffb030'),
     'bone':   Pal('#cfc4a6', '#e8dfc4', '#8a7a62', '#ff3030', '#5e564c', '#ff3030'),
     'frost':  Pal('#5a82a8', '#a4c8e0', '#e4f4ff', '#c8f4ff', '#3c5878', '#9ae4ff'),
-    'void':   Pal('#33244e', '#5a4288', '#9a7ad0', '#ff4adf', '#241a38', '#d04aff'),
+    'void':   Pal('#4e3878', '#7a5cb0', '#b89aea', '#ff6aef', '#3a2c58', '#e06aff'),
     'flesh':  Pal('#8a4a44', '#c08470', '#d8caa6', '#ffe060', '#4a3a3a', '#ff3a3a'),
     'lava':   Pal('#3a2220', '#6a3a2c', '#1e1414', '#ffb020', '#2a1c1c', '#ff6a10'),
+    'gore':   Pal('#7a2a2a', '#a8483c', '#d8caa6', '#ffd23a', '#4a3a3a', '#ff3a2a'),
+    'magma':  Pal('#6a3426', '#9a5430', '#2a1a18', '#ffd040', '#3a2622', '#ff8a20'),
     'rot':    Pal('#5e6a3a', '#8e9a58', '#cfc2a0', '#ffe84a', '#4a4a3a', '#a8d040'),
 }
 
@@ -510,8 +512,8 @@ ROSTER = {
     'maweater':    dict(plan='bomb', pal='void', k=0.95),
     'gloomguard':  dict(kind='knight', pal='void', head='helm', horns='long', k=1.15, armor='#2e2246', arm='plate', shield=True, shield_col='#3a2c58', cloth='#150e22', horn_col='#9a7ad0'),
     # ---- bosses (large) ----
-    'b_stag':      dict(kind='heavy', pal='rot', head='brute', horns='long', arm='fist', k=2.0, armor='#4a4636', crack='#a8d040', boss=True, antlers=True),
-    'b_vulkar':    dict(kind='heavy', pal='lava', head='brute', horns='ram', arm='fist', k=2.2, armor='#2a1c1c', crack='#ff7a10', boss=True),
+    'b_stag':      dict(kind='heavy', pal='gore', head='brute', horns='long', arm='fist', k=2.0, armor='#3a2a28', crack='#ff4a2a', boss=True, antlers=True),
+    'b_vulkar':    dict(kind='heavy', pal='magma', head='brute', horns='ram', arm='fist', k=2.2, armor='#4a2c24', crack='#ffb030', boss=True),
     'b_rime':      dict(kind='robed', pal='frost', head='skull', cloth='#244264', trim='#c8f4ff', arm='sleeve', k=2.0, horns='long', boss=True),
     'b_unblinking': dict(plan='flyer', kind='eye', pal='void', k=2.4, boss=True),
 }

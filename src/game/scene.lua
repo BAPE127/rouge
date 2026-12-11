@@ -79,8 +79,8 @@ end
 
 -- ---------------------------------------------------------------------------------------------------------------------
 -- lighting: a 640x360 light map (ambient + additive glows) multiplied over the world canvas. Dark, gritty, with the hero as a torch.
-local AMBIENT = {grove = {0.34, 0.22, 0.22}, cathedral = {0.30, 0.25, 0.40}, ashen = {0.42, 0.24, 0.17}, frozen = {0.28, 0.38, 0.55},
-  abyss = {0.22, 0.15, 0.36}, hub = {0.66, 0.55, 0.46}}
+local AMBIENT = {grove = {0.34, 0.22, 0.22}, cathedral = {0.30, 0.25, 0.40}, ashen = {0.50, 0.28, 0.20}, frozen = {0.28, 0.38, 0.55},
+  abyss = {0.30, 0.22, 0.46}, hub = {0.66, 0.55, 0.46}}
 local SLIGHT = {
   ["s.gate"] = {1, 0.28, 0.12, 3.0}, ["s.brazier"] = {1, 0.5, 0.15, 2.2}, ["s.crystal"] = {1, 0.9, 0.5, 2.4}, ["s.altar"] = {1, 0.8, 0.4, 1.8},
   ["s.shrine"] = {1, 0.85, 0.45, 2.0}, ["s.anvil"] = {1, 0.5, 0.15, 1.5}, ["s.stall"] = {1, 0.6, 0.25, 1.7}, ["s.door_open"] = {1, 0.8, 0.4, 1.6},
@@ -129,7 +129,7 @@ function S:drawLight(w)
   for i = 1, #w.enemies do
     local e = w.enemies[i]
     local ec = (e.bdef and e.bdef.color) or (e.def and e.def.color)
-    if ec then light(e.x, e.y - 14, ec, e.boss and 2.4 or 1.0, e.boss and 0.85 or 0.6) end
+    if ec then light(e.x, e.y - 14, ec, e.boss and 3.4 or 1.5, e.boss and 1.0 or 0.8) end
   end
   local pl = w.player
   if pl then

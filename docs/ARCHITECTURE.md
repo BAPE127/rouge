@@ -38,8 +38,8 @@ mutates gameplay state.
 
 1. Every state draws into a logical 1280×720 `screen` canvas which `main.lua` letterboxes into the real window.
 2. The world (floor, props, entities, effects) is drawn into a 640×360 **nearest-filtered** canvas with `scale(0.5)` and
-   upscaled 2×. Art sprites are produced at half resolution (hard alpha, posterised palette), so this is what gives the
-   chunky pixel-art look.
+   upscaled 2×. Pixel-art sprites are drawn 1 atlas pixel = 1 canvas pixel (raw entries, no resampling); older generated art is halved + posterised.
+   This is what gives the chunky pixel-art look.
 3. HUD, menus, text and damage numbers are drawn at full logical resolution over the top.
 4. Floors are pre-rendered once per room (`World:buildFloor`).
    Lighting: `Scene:drawLight` builds a 640×360 light map (per-region ambient + additive glows from the hero, stations, lava/braziers,

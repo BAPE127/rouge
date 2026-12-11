@@ -61,13 +61,13 @@ local function drawPx(id, x, y, o, rig)
   if o.tint then tr, tg, tb = o.tint[1], o.tint[2], o.tint[3] end
 
   lg.setColor(1, 1, 1, alpha * (hover > 0 and 0.55 or 1))
-  A.draw("shadow", snap(x), snap(y) + 2, 0, s * 0.62, s * 0.5)
+  A.draw("shadow", snap(x), snap(y) + 2, 0, s * 0.45, s * 0.36)
 
   if o.glow and o.glow[4] and o.glow[4] > 0 then
     local g = o.glow
     lg.setBlendMode("add")
     lg.setColor(g[1], g[2], g[3], (g[4] or 0.5) * alpha * (0.85 + 0.15 * sin(t * 2.5)))
-    A.drawC("pglow", bx, by - rig.sy * K, 0, s * 1.55, s * 1.55)
+    A.drawC("pglow", bx, by - rig.sy * K, 0, s * 1.1, s * 1.1)
     lg.setBlendMode("alpha")
   end
 

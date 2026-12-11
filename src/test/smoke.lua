@@ -166,7 +166,7 @@ local function scenario()
     local dur = tonumber(parts[5] or "25")
     -- unlock everything for testing
     for _, id in ipairs(Enemies.regions) do save.data.regionUnlocked[id] = true end
-    if os.getenv("RB_WEAPON") then save.data.equipped[class] = nil save.data.weaponChoice[class] = os.getenv("RB_WEAPON") end
+    if os.getenv("RB_WEAPON") then save.data.equipped[class] = nil save.data.equipped["hero"] = nil save.data.weaponChoice[class] = os.getenv("RB_WEAPON") end
     local run = Run.new(class, region)
     run.map = D.generate(run.regionIdx, run.rng)
     local layer = tonumber(os.getenv("RB_LAYER") or "3")

@@ -147,9 +147,9 @@ def decorate_floor(t, region, v, pal, rnd):
             for dx in range(-2, 3): t.px(ex + dx, ey - 1, (150, 40, 210)); t.px(ex + dx, ey + 1, (90, 20, 150))
             t.px(ex, ey, (255, 80, 160))
     else:                          # hub sanctuary: warm stone with gold inlay + candle wax
-        for i in range(0, 32): t.px(i, 15 if v % 2 == 0 else 16, (176, 132, 52)); 
-        for i in range(0, 32, 2): t.px(i, 14 if v % 2 == 0 else 17, (255, 214, 110))
-        for _ in range(5): t.px(rnd.randint(0, 31), rnd.randint(0, 31), (255, 236, 170))
+        if v == 0:
+            for i in range(0, 32, 2): t.px(i, 15, (120, 92, 44))
+        for _ in range(4): t.px(rnd.randint(0, 31), rnd.randint(0, 31), (200, 170, 120))
 
 
 def tile_floor(region, v):
