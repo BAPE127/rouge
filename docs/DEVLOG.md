@@ -79,7 +79,8 @@
   original pools and mirrors half of them. Combat rooms get a variant: Skirmish, Horde, Siege, Bruisers, Ambush (`D.VARIANTS`, shown in the room title).
   `RB_LAYOUT="<name>"` forces a layout in tests.
 - Audio: `gen_hell_music.py` replaces the music generator (phrygian/locrian/harmonic-minor dirges, choir pads, tolling bells, anvils, war-drums, distorted riffs,
-  per-region palettes, circular echo so loops are seamless, low-passed to stay dark; hub and title are warm choir + bell). `gen_hell_sfx.py` re-themes SFX:
+  per-region palettes, circular echo and wrapped tail so the loop point has no dropout (seam step checked against normal sample deltas), low-passed to stay dark; hub and title are warm choir + bell). `gen_hell_sfx.py` re-themes SFX:
   crunchy/wet demon hits and deaths, growled roars, grinding doors, and a choir + bell layer on holy magic, ultimates and top-rarity loot. File names unchanged.
+- Combat-room variants: only Skirmish and Bruisers were actually seen in screenshots; Horde, Siege and Ambush ran without errors but were not visually confirmed.
 - Verified by measurement only (duration, peak, spectral centroid, loop-seam energy): **none of the audio has been listened to.**
 - Still open: ultimate rune layers are dithered rather than redrawn, frame-by-frame animation, balance, any on-device test.

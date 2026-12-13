@@ -54,7 +54,7 @@ mutates gameplay state.
   attack, special, dodge profile, enhancement paths.
 * `ults.lua` / `src/game/ultimates.lua` – metadata (name, palette, unlock) and one release function per ultimate, driven by
   `Ult.runeCircle` (the shared ritual visual: layered rotating glyph rings, runes lit in sequence, converging particles).
-* `runes.lua`, `items.lua`, `boons.lua`, `enemies.lua` (enemies, elites, regions, bosses), `rooms.lua` (handcrafted 18×9 layouts).
+* `runes.lua`, `items.lua`, `boons.lua`, `enemies.lua` (enemies, elites, regions, bosses), `rooms.lua` (handcrafted 18×9 layouts: `R.combat` originals, `R.extra` generic and `R.region` per-region packs authored/validated by `tools/level/gen_rooms.py`; glyphs `. # o P h x`, where `x` is a solid wall block). `D.VARIANTS` (dungeon.lua) selects combat-room variants; `D.layoutFor` picks and mirrors layouts. Music/SFX come from `tools/audio/gen_hell_music.py` and `gen_hell_sfx.py` (driven by `gen_audio.py`).
 * Item stats, affixes, sets and uniques are tables; `effects.lua` maps flags (`rune_*`, `aff_*`, `u_*`, `set_*`, boon flags)
   to event handlers.
 

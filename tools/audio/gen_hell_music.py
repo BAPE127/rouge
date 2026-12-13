@@ -175,7 +175,6 @@ def render(spec, kind, seed):
     for i in range(1, 4): wet += np.roll(out, d * i) * (0.32 ** i)
     out = (out * 0.8 + wet * 0.7).astype(np.float32)
     out = lp(out, 2600 if kind == 'amb' else 3400)                                                 # keep it dark: no fizzy highs
-    fade = int(0.01 * SR); out[:fade] *= np.linspace(0, 1, fade); out[-fade:] *= np.linspace(1, 0, fade)
     return norm(out, .8)
 
 

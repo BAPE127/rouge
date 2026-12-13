@@ -69,13 +69,17 @@ function R:draw()
   UI.text("Rare combinations:", 90, y - 6, 18, UI.gold)
   local x = 90
   local row = 0
-  for key, c in pairs(Runes.combos) do
+  local keys = {}
+  for key in pairs(Runes.combos) do keys[#keys + 1] = key end
+  table.sort(keys)
+  for _, key in ipairs(keys) do
+    local c = Runes.combos[key]
     local a, b = key:match("^(%w+)%+(%w+)$")
     local hl = (a == id or b == id)
     local txt = c.name .. " (" .. a .. "+" .. b .. ")"
     UI.text(txt, x, y + 20 + row * 24, 17, hl and UI.gold or UI.dim)
     row = row + 1
-    if row >= 4 then row = 0 x = x + 290 end
+    if row >= 4 then row = 0 x = x + 380 end
   end
   if self.msgT > 0 then UI.text(self.msg, 0, 640, 26, UI.gold, "center", 1280) end
   UI.prompts({{"A", "Attune / Carry"}, {"B", "Back"}}, 684)
