@@ -61,9 +61,14 @@ dungeon gate, lore/chronicle, training dummies with DPS read-out.
 - 🟡 Victory pose plays after clearing a room / boss and on the class screen; no end-of-run cutscene
 
 ## Audio 🟡
-Procedurally synthesised SFX (~80), per-region ambient + combat music layers, 5 boss themes, hub and title themes.
+Procedurally synthesised SFX (~80) and music, re-themed for hell: dark dirge/choir/bell/anvil/war-drum tracks per region (ambient + combat), 5 boss themes,
+a warm choir hub and title; demon hits are crunchy/wet, roars growl, holy magic and rare loot get choir + bell layers.
 **The audio has not been listened to by a human**; it is verified only to load and play without errors.
 
 ## UI ✅
 Title, hub HUD, map, boon/relic/rune choice, shop, equipment/blacksmith, rune altar, upgrade shrine, class/weapon/ultimate
 selection, lore, pause, settings/remap, death/victory/region-clear summaries.
+
+## Level variety ✅
+30 validated room layouts (10 generic + 4 per region) mixed with the original 10, half mirrored; solid `x` wall blocks; combat-room variants
+(Skirmish, Horde, Siege, Bruisers, Ambush) changing enemy mix and budget.

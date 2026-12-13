@@ -29,7 +29,7 @@ function R:enter(run, node)
   local rng = U.rng(node.seed)
   self.rng = rng
   local kind = node.type
-  local layout = D.layoutFor((kind == "boss") and "boss" or ((kind == "heal" or kind == "shop" or kind == "treasure") and "safe" or "combat"), rng)
+  local layout = D.layoutFor((kind == "boss") and "boss" or ((kind == "heal" or kind == "shop" or kind == "treasure") and "safe" or "combat"), rng, run.region)
   self.sc = Scene.new(run, {region = run.region, layout = layout, seed = node.seed, px = 640, py = 560})
   local w, p = self.sc.world, self.sc.player
   self.world, self.player = w, p
@@ -49,9 +49,9 @@ function R:enter(run, node)
   local door = self.door
   door.spr = function(s) return self.exitOpen and "s.door_open" or "s.door_closed" end
   if kind == "combat" or kind == "elite" then
-    local plan = D.plan(run.region, node.layer, run.depth, kind == "elite", rng)
+    local plan = D.plan(run.region, node.layer, run.depth, kind == "elite", rng, node.variant)
     self.waves = plan
-    self.title = (kind == "elite") and "ELITE ENCOUNTER" or "Skirmish"
+    self.title = (kind == "elite") and "ELITE ENCOUNTER" or (D.VARIANTS[node.variant or "skirmish"].name)
   elseif kind == "boss" then
     local bid = self.regionDef.boss
     self.boss = Boss.new(w, bid, run:diff())

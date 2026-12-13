@@ -35,10 +35,13 @@ function A.draw(name, x, y, r, sx, sy, ox, oy)
   lg.draw(q[1], q[2], x, y, r or 0, sx * 2, (sy or sx) * 2, ox or q[3], oy or q[4])
 end
 -- draw centered on sprite box (ignore pivot)
+local function iconName(n) return n:sub(1, 5) == "icon." or n:sub(1, 6) == "ricon." end
+local function snapIcon(s) return math.max(0.5, math.floor(s / 0.5 + 0.5) * 0.5) end
 function A.drawC(name, x, y, r, sx, sy)
   local q = get(name)
   if not q then return end
   sx = sx or 1
+  if iconName(name) then sx = snapIcon(sx) sy = sx end   -- pixel icons only ever draw at whole-pixel multiples
   lg.draw(q[1], q[2], x, y, r or 0, sx * 2, (sy or sx) * 2, q[5] / 2, q[6] / 2)
 end
 

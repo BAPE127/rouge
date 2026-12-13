@@ -182,6 +182,7 @@ def make_sfx():
         elif rel == 'quake': extra = mixv(thump(1.0, 60, 18, 1.4), noise_burst(1.3, 30, 1200, .9, 1.2))
         else: extra = mixv(tone(midi(root), 1.6, 'sine', .6, a=.3, d=1.6), tone(midi(root) * 1.01, 1.6, 'sine', .5, a=.3, d=1.6), whoosh(1.4, 1200, 150, vol=.6))
         S['ult_release_' + uid] = mixv(base, extra, chime(midi(root + 36), 1.4, .25))
+    import gen_hell_sfx; gen_hell_sfx.retheme(S)
     for k, v in S.items(): save(os.path.join(SFX, k + '.wav'), v, 0.85)
     print('sfx', len(S))
 
@@ -246,6 +247,7 @@ def write_ogg(name, x):
     os.remove(p)
 
 def make_music():
+    import gen_hell_music; return gen_hell_music.make_all()   # hell re-theme; the old light-fantasy generator below is kept for reference only
     regions = {  # root, scale, bpm, prog
         'grove': (50, 'dorian', 92, [0, 5, 3, 4]), 'cathedral': (52, 'harm', 84, [0, 3, 5, 4]),
         'ashen': (45, 'phrygian', 100, [0, 1, 0, 6]), 'frozen': (57, 'lydian', 80, [0, 4, 3, 5]),

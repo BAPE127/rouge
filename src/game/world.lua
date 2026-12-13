@@ -25,6 +25,7 @@ function W.new(o)
   self.enemies, self.projectiles, self.zones, self.pickups, self.allies, self.props, self.structs, self.floaters = {}, {}, {}, {}, {}, {}, {}, {}
   self.solid = {}
   self.haz = {}
+  self.wallc = {}
   self.player = nil
   self.hazardTick = 0
   self:build()
@@ -34,7 +35,7 @@ end
 function W:build()
   local TS = W.TS
   for r = 0, W.ROWS - 1 do
-    self.solid[r] = {} self.haz[r] = {}
+    self.solid[r] = {} self.haz[r] = {} self.wallc[r] = {}
     for c = 0, W.COLS - 1 do
       local border = (r == 0 or r == W.ROWS - 1 or c == 0 or c == W.COLS - 1)
       self.solid[r][c] = border
@@ -50,6 +51,8 @@ function W:build()
         if ch == "#" or ch == "o" or ch == "P" then
           self.solid[r][c] = true
           self.props[#self.props + 1] = {x = c * TS + TS / 2, y = W.OY + r * TS + TS - 4, spr = "prop." .. self.tileset .. "." .. (ch == "#" and 1 or (ch == "o" and 2 or 3)), c = c, r = r, kind = ch}
+        elseif ch == "x" then
+          self.solid[r][c] = true self.wallc[r][c] = true                      -- architecture: drawn as a wall block, not a prop
         elseif ch == "h" then
           self.haz[r][c] = true
         end
@@ -314,7 +317,12 @@ function W:buildFloor()
       if border then
         A.draw((r == 0) and ("wallface." .. ts) or ("wall." .. ts), x, y, 0, 1, 1, 0, 0)
       else
-        if self.haz[r][c] then A.draw("haz." .. (ts == "hub" and "grove" or ts), x, y, 0, 1, 1, 0, 0)
+        if self.wallc[r][c] then A.draw("wallface." .. ts, x, y, 0, 1, 1, 0, 0)
+          lg.setBlendMode("add") lg.setColor(0.16, 0.14, 0.16, 1) lg.rectangle("fill", x, y, TS, TS) lg.setBlendMode("alpha")      -- lift the block off the floor
+          lg.setColor(0, 0, 0, 0.55) lg.rectangle("fill", x, y + TS, TS, 8) lg.rectangle("fill", x + TS - 4, y, 4, TS) lg.rectangle("fill", x, y, 4, TS)
+          lg.setColor(1, 1, 1, 0.35) lg.rectangle("fill", x + 4, y, TS - 8, 2)
+          lg.setColor(1, 1, 1, 1)
+        elseif self.haz[r][c] then A.draw("haz." .. (ts == "hub" and "grove" or ts), x, y, 0, 1, 1, 0, 0)
         else A.draw("floor." .. ts .. "." .. rr:random(0, 3), x, y, 0, 1, 1, 0, 0) end
       end
     end

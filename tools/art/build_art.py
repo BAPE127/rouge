@@ -2,7 +2,7 @@
 import sys, os, json, math
 sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
-import creatures, specs, fx, env, pixel_hero, pixel_demons, pixel_env, pixel_weapons, re
+import creatures, specs, fx, env, pixel_hero, pixel_demons, pixel_env, pixel_weapons, pixel_icons, re
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 OUT = os.path.join(ROOT, 'assets', 'gfx')
@@ -112,10 +112,8 @@ def main():
     F.add('flame', fx.flame(48, 72), (24, 66)); F.add('shard', fx.shard(), (16, 28)); F.add('drop', fx.drop(), (14, 20)); F.add('leaf', fx.leaf(), (20, 12))
     F.add('sky_sword', fx.sky_sword(), (22, 176)); F.add('giant_spear', fx.giant_spear(), (0, 35))
     for i in range(24): F.add('rune_%02d' % i, fx.rune_char(i))
-    for k in ('fire', 'ice', 'lightning', 'blood', 'shadow', 'arcane', 'celestial', 'nature'):
-        im, col = fx.rune_icon(k); F.add('ricon.' + k, im)
-    for k in ('helm', 'chest', 'gloves', 'boots', 'amulet', 'ring', 'relic', 'heart', 'shard', 'coin', 'ember', 'potion', 'n_combat', 'n_elite', 'n_shop', 'n_heal', 'n_treasure', 'n_boss', 'n_event'):
-        F.add('icon.' + k, fx.icon(k))
+    for k, im in pixel_icons.make_all().items():
+        F.add(k if k.startswith('ricon.') else 'icon.' + k, im, raw=True)
     for wk in ('sword', 'greatsword', 'dagger', 'axe', 'spear', 'scythe', 'staff'):
         im, pv = pixel_weapons.make(wk); f_ = max(1, min(48 // im.width, 48 // im.height)) if max(im.size) < 48 else 1
         F.add('icon.w_' + wk, im.resize((im.width * f_, im.height * f_), Image.NEAREST), raw=True)

@@ -69,3 +69,17 @@
 - `ui.lua`: panels, bars, lists, key prompts and the menu backdrop rewritten as hard-edged pixel widgets (integer-snapped, notched corners,
   stepped fills). Rounded-rectangle radii removed from the remaining screens; dodge pips are pixel diamonds.
 - Tagline changed to match the new setting. Known gaps: map-node/pickup icons and a few older icon sprites are still the earlier art.
+
+## Session: Icons, audio, variety
+- `pixel_icons.py`: 24x24 raw pixel icons for equipment, currencies/pickups, map nodes and the 8 rune tablets (replace the old soft icons). `A.drawC` snaps
+  `icon.*`/`ricon.*` scales to multiples of 0.5. Pickups bob on whole pixels, glow with stepped `pglow` and rare drops get orbiting sparkle pixels.
+- Dungeon map redrawn: dotted pixel trails, notched per-type node tiles, blinking selection brackets, completed ticks, variant name/description in the info panel.
+- Level variety: `tools/level/gen_rooms.py` authors and flood-fill validates 10 extra generic layouts and 4 layouts per region (30 total, written into
+  `src/data/rooms.lua` as `R.extra` / `R.region`). New `x` glyph = solid wall block (drawn with wallface + highlight). `D.layoutFor` mixes regional, extra and
+  original pools and mirrors half of them. Combat rooms get a variant: Skirmish, Horde, Siege, Bruisers, Ambush (`D.VARIANTS`, shown in the room title).
+  `RB_LAYOUT="<name>"` forces a layout in tests.
+- Audio: `gen_hell_music.py` replaces the music generator (phrygian/locrian/harmonic-minor dirges, choir pads, tolling bells, anvils, war-drums, distorted riffs,
+  per-region palettes, circular echo so loops are seamless, low-passed to stay dark; hub and title are warm choir + bell). `gen_hell_sfx.py` re-themes SFX:
+  crunchy/wet demon hits and deaths, growled roars, grinding doors, and a choir + bell layer on holy magic, ultimates and top-rarity loot. File names unchanged.
+- Verified by measurement only (duration, peak, spectral centroid, loop-seam energy): **none of the audio has been listened to.**
+- Still open: ultimate rune layers are dithered rather than redrawn, frame-by-frame animation, balance, any on-device test.

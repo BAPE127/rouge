@@ -61,45 +61,70 @@ function M:draw()
   UI.title(reg.name, 0, 18, 46, reg.color)
   UI.text("Choose your path", 0, 78, 24, UI.dim, "center", 1280)
   local layers = self.map.layers
-  -- edges
+  -- edges: dotted pixel trails (2px squares every 12px)
+  local function trail(x1, y1, x2, y2, lit, passed)
+    local dx, dy = x2 - x1, y2 - y1
+    local len = math.sqrt(dx * dx + dy * dy)
+    local n = math.floor(len / 12)
+    for k = 1, n - 1 do
+      local f = k / n
+      local px, py = math.floor((x1 + dx * f) / 2) * 2, math.floor((y1 + dy * f) / 2) * 2
+      if lit then lg.setColor(1, 0.85, 0.4, 1) UI.R(px - 2, py - 2, 6, 6)
+      else lg.setColor(passed and 0.5 or 0.45, passed and 0.45 or 0.32, passed and 0.4 or 0.3, 0.9) UI.R(px, py, 4, 4) end
+    end
+  end
+  local layers = self.map.layers
   for l = 1, #layers - 1 do
     for i, n in ipairs(layers[l]) do
       local x1, y1 = nodePos(l, i, #layers[l])
       for _, e in ipairs(n.edges) do
-        local j = e.idx
-        local x2, y2 = nodePos(l + 1, j, #layers[l + 1])
-        local lit = (self.run.cur == n and self.options[self.sel] == e)
-        local passed = n.visited
-        lg.setLineWidth(lit and 5 or 3)
-        lg.setColor(lit and 1 or 0.5, lit and 0.85 or 0.4, lit and 0.4 or 0.6, lit and 1 or 0.5)
-        lg.line(x1, y1, x2, y2)
+        local x2, y2 = nodePos(l + 1, e.idx, #layers[l + 1])
+        trail(x1, y1, x2, y2, (self.run.cur == n and self.options[self.sel] == e), n.visited)
       end
     end
   end
-  lg.setLineWidth(1)
   local cur = self.run.cur
+  local TILE = {combat = {0.55, 0.2, 0.15}, elite = {0.7, 0.3, 0.1}, shop = {0.5, 0.38, 0.12}, heal = {0.15, 0.45, 0.28}, treasure = {0.5, 0.36, 0.14}, boss = {0.7, 0.1, 0.18}}
   for l, nodes in ipairs(layers) do
     for i, n in ipairs(nodes) do
       local x, y = nodePos(l, i, #nodes)
+      x, y = math.floor(x / 2) * 2, math.floor(y / 2) * 2
       local isOpt, selIdx
       for k, o in ipairs(self.options) do if o == n then isOpt = true selIdx = k end end
       local sel = isOpt and selIdx == self.sel
-      local s = (n.type == "boss") and 1.15 or 0.9
-      lg.setColor(1, 1, 1, 1)
-      if l < self.layerIdx then lg.setColor(0.4, 0.4, 0.5, 0.6) elseif not isOpt then lg.setColor(0.8, 0.8, 0.9, 0.75) end
-      if n == cur then lg.setColor(1, 0.9, 0.5, 1) end
+      local done = l < self.layerIdx
+      local half = (n.type == "boss") and 36 or 28
+      local c = TILE[n.type] or TILE.combat
+      local dim = done and 0.35 or (isOpt and 1 or 0.6)
+      -- pixel tile behind the icon: shadow, frame, body, lit top edge
+      lg.setColor(0, 0, 0, 0.6) UI.notched(x - half + 3, y - half + 5, half * 2, half * 2, 6)
+      lg.setColor(c[1] * 0.4 * dim, c[2] * 0.4 * dim, c[3] * 0.4 * dim, 1) UI.notched(x - half, y - half, half * 2, half * 2, 6)
+      lg.setColor(c[1] * dim, c[2] * dim, c[3] * dim, 1) UI.notched(x - half + 4, y - half + 4, half * 2 - 8, half * 2 - 8, 4)
+      lg.setColor(0.07, 0.04, 0.06, 1) UI.notched(x - half + 8, y - half + 8, half * 2 - 16, half * 2 - 16, 4)
+      lg.setColor(math.min(1, c[1] * 1.6) * dim, math.min(1, c[2] * 1.6) * dim, math.min(1, c[3] * 1.6) * dim, 1) UI.R(x - half + 8, y - half + 2, half * 2 - 16, 2)
       if sel then
-        lg.setBlendMode("add") lg.setColor(1, 0.85, 0.4, 0.5 + 0.2 * math.sin(self.t * 6)) A.drawC("glow", x, y, 0, 1.4, 1.4) lg.setBlendMode("alpha") lg.setColor(1, 1, 1, 1)
+        local b = math.floor(self.t * 4) % 2 * 2                                          -- blinking corner brackets
+        lg.setColor(1, 0.88, 0.45, 1)
+        for _, sx in ipairs({-1, 1}) do for _, sy in ipairs({-1, 1}) do
+          local cx, cy = x + sx * (half + 6 + b), y + sy * (half + 6 + b)
+          UI.R(cx - (sx > 0 and 12 or 0), cy - (sy > 0 and 2 or 0), 12, 2) UI.R(cx - (sx > 0 and 2 or 0), cy - (sy > 0 and 12 or 0), 2, 12)
+        end end
       end
-      A.drawC(NODE_ICON[n.type], x, y, 0, s * (sel and 1.15 or 1), s * (sel and 1.15 or 1))
+      local a = done and 0.45 or (isOpt and 1 or 0.7)
+      lg.setColor(a, a, a, 1)
+      if n == cur then lg.setColor(1, 0.9, 0.5, 1) end
+      A.drawC(NODE_ICON[n.type], x, y, 0, (n.type == "boss") and 1.5 or 1, nil)
+      if done then lg.setColor(0.9, 0.85, 0.7, 1) UI.R(x + half - 14, y + half - 14, 10, 10) lg.setColor(0.1, 0.06, 0.06, 1) UI.R(x + half - 12, y + half - 8, 2, 2) UI.R(x + half - 10, y + half - 6, 2, 2) UI.R(x + half - 8, y + half - 10, 2, 2) end
+      lg.setColor(1, 1, 1, 1)
     end
   end
   -- info panel
   local node = self.options[self.sel]
   UI.panel(840, 150, 400, 400, {color = reg.color})
-  UI.text(NODE_NAME[node.type], 860, 166, 34, UI.gold, "center", 360, "fancy")
-  A.drawC(NODE_ICON[node.type], 1040, 270, 0, 1.4, 1.4)
-  UI.text(NODE_DESC[node.type], 870, 340, 22, UI.white, "center", 340)
+  local V = node.variant and D.VARIANTS[node.variant]
+  UI.text(V and V.name or NODE_NAME[node.type], 860, 166, 34, UI.gold, "center", 360, "fancy")
+  A.drawC(NODE_ICON[node.type], 1040, 270, 0, 2, nil)
+  UI.text(V and V.desc or NODE_DESC[node.type], 870, 340, 22, UI.white, "center", 340)
   if node.reward then UI.text("Reward: " .. (REWARD_NAME[node.reward] or node.reward), 860, 450, 24, {0.7, 1, 0.8}, "center", 360) end
   UI.text("Room " .. node.layer .. " of " .. (#layers), 860, 500, 20, UI.dim, "center", 360)
   -- run summary

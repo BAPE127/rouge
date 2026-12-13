@@ -8,6 +8,16 @@ D.LAYERS = 6  -- combat layers before the boss (layer 7)
 
 local REWARD = {"boon", "boon", "boon", "gear", "coins", "rune"}
 
+-- combat encounter variants: each changes who shows up, so the same layout plays differently
+D.VARIANTS = {
+  skirmish = {name = "Skirmish", desc = "Fight a group of enemies for a reward."},
+  horde    = {name = "Horde", desc = "A swarm of weak demons. They die fast, so never let them surround you."},
+  siege    = {name = "Siege", desc = "Archers, casters and fliers pelt you from range. Keep moving."},
+  bruisers = {name = "Bruisers", desc = "Few enemies, thick armor. Break their guard and stagger them."},
+  ambush   = {name = "Ambush", desc = "An extra wave of demons pours in from every side."},
+}
+local VARIANT_BAG = {"skirmish", "skirmish", "skirmish", "skirmish", "horde", "horde", "siege", "siege", "bruisers", "bruisers", "ambush"}
+
 function D.generate(regionIdx, rng)
   local layers = {}
   for l = 1, D.LAYERS + 1 do
@@ -27,7 +37,9 @@ function D.generate(regionIdx, rng)
       end
       local reward = nil
       if t == "combat" then reward = rng:pick(REWARD) elseif t == "elite" then reward = "elite" end
-      nodes[i] = {layer = l, idx = i, type = t, reward = reward, edges = {}, id = l * 10 + i, seed = rng:random(1, 1e6)}
+      local variant = nil
+      if t == "combat" then variant = (l <= 1) and "skirmish" or rng:pick(VARIANT_BAG) if variant == "ambush" and l < 3 then variant = "horde" end end
+      nodes[i] = {layer = l, idx = i, type = t, reward = reward, variant = variant, edges = {}, id = l * 10 + i, seed = rng:random(1, 1e6)}
     end
     layers[l] = nodes
   end
@@ -57,12 +69,16 @@ end
 -- ===== waves =====
 local MIN_LAYER = {heavy = 2, summoner = 3, caster = 2, shield = 1, exploder = 1, flyer = 1, fast = 1, ranged = 1, melee = 1}
 
-function D.plan(regionId, layer, depth, elite, rng)
+function D.plan(regionId, layer, depth, elite, rng, variant)
   local reg = Enemies.region[regionId]
   local budget = 4 + depth * 1.05 + layer * 0.5
   if elite then budget = budget * 0.8 end
   local nWaves = layer >= 4 and 3 or 2
   if layer <= 1 then nWaves = 2 end
+  variant = (not elite) and variant or nil
+  if variant == "horde" then budget = budget * 1.5 elseif variant == "bruisers" then budget = budget * 0.9 elseif variant == "ambush" then nWaves = nWaves + 1 budget = budget * 1.05 end
+  local RANGED = {ranged = true, caster = true, flyer = true, summoner = true}
+  local HEAVY = {heavy = true, shield = true, exploder = true}
   local waves = {}
   for w = 1, nWaves do
     local b = budget / nWaves * (w == nWaves and 1.15 or 0.9)
@@ -73,7 +89,14 @@ function D.plan(regionId, layer, depth, elite, rng)
       local cands = {}
       for _, id in ipairs(reg.pool) do
         local d = Enemies.def[id]
-        if d.cost <= b + 1.2 and layer >= MIN_LAYER[d.arch] then cands[#cands + 1] = id end
+        local ok = d.cost <= b + 1.2 and layer >= MIN_LAYER[d.arch]
+        if ok and variant == "horde" and d.cost > 2 then ok = false end
+        if ok and variant == "siege" and not RANGED[d.arch] then ok = false end
+        if ok and variant == "bruisers" and not (HEAVY[d.arch] or d.cost >= 3) then ok = false end
+        if ok then cands[#cands + 1] = id end
+      end
+      if #cands == 0 and variant then                              -- variant filter too strict for this budget: fall back to anything affordable
+        for _, id in ipairs(reg.pool) do local d = Enemies.def[id] if d.cost <= b + 1.2 and layer >= MIN_LAYER[d.arch] then cands[#cands + 1] = id end end
       end
       if #cands == 0 then break end
       local id = rng:pick(cands)
@@ -97,10 +120,31 @@ function D.plan(regionId, layer, depth, elite, rng)
   return waves
 end
 
-function D.layoutFor(kind, rng)
+local function mirror(lay)
+  local m = {name = lay.name}
+  for i, row in ipairs(lay) do m[i] = row:reverse() end
+  return m
+end
+
+-- picks a layout: boss/safe are fixed; combat rooms draw from the generic pool plus the region's own set (50/50), and may be mirrored
+function D.layoutFor(kind, rng, region)
   if kind == "boss" then return Rooms.boss[1] end
   if kind == "safe" then return Rooms.safe[1] end
-  return rng:pick(Rooms.combat)
+  local forced = os.getenv("RB_LAYOUT")          -- test hook: force a layout by name
+  if forced then
+    local function scan(t) for _, l in ipairs(t or {}) do if l.name == forced then return l end end end
+    local hit = scan(Rooms.combat) or scan(Rooms.extra)
+    for _, t in pairs(Rooms.region or {}) do hit = hit or scan(t) end
+    if hit then return hit end
+  end
+  local pool = Rooms.combat
+  local regional = region and Rooms.region and Rooms.region[region]
+  local lay
+  if regional and rng:chance(0.5) then lay = rng:pick(regional)
+  elseif Rooms.extra and rng:chance(0.4) then lay = rng:pick(Rooms.extra)
+  else lay = rng:pick(pool) end
+  if rng:chance(0.5) then lay = mirror(lay) end
+  return lay
 end
 
 return D

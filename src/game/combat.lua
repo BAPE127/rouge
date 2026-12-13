@@ -404,7 +404,7 @@ function C.collect(world, p, pk)
 end
 
 function C.drawPickup(world, pk)
-  local bob = math.sin(pk.t * 4 + pk.x) * 3
+  local bob = math.floor(math.sin(pk.t * 4 + pk.x) * 1.6 + 0.5) * 2     -- whole-pixel bob
   local c = pk.color or {1, 1, 1}
   if pk.kind == "item" then
     local rar = pk.item.rarity
@@ -412,7 +412,7 @@ function C.drawPickup(world, pk)
     local col = R.color
     lg.setBlendMode("add")
     lg.setColor(col[1], col[2], col[3], 0.35 + 0.25 * math.sin(pk.t * 5))
-    A.drawC("glow", pk.x, pk.y - 14 + bob, 0, 0.9 + R.glow * 0.5, 0.9 + R.glow * 0.5)
+    A.drawC("pglow", pk.x, pk.y - 14 + bob, 0, 1.2 + R.glow * 0.65, 1.2 + R.glow * 0.65)
     if rar >= 4 then
       lg.setColor(col[1], col[2], col[3], 0.5)
       A.draw("beam_mid", pk.x, pk.y, -math.pi / 2, 0.5 + rar * 0.08, 0.5 + rar * 0.12)
@@ -423,18 +423,28 @@ function C.drawPickup(world, pk)
     local icon = pk.item.slot == "weapon" and ("icon.w_" .. pk.item.kind) or Items.slotIcon[pk.item.slot]
     A.drawC(icon, pk.x, pk.y - 14 + bob, 0, 0.8, 0.8)
   elseif pk.kind == "rune" then
-    lg.setBlendMode("add") lg.setColor(c[1], c[2], c[3], 0.5) A.drawC("glow", pk.x, pk.y - 14 + bob, 0, 1, 1) lg.setBlendMode("alpha")
+    lg.setBlendMode("add") lg.setColor(c[1], c[2], c[3], 0.5) A.drawC("pglow", pk.x, pk.y - 14 + bob, 0, 1.3, 1.3) lg.setBlendMode("alpha")
     lg.setColor(1, 1, 1, 1) A.drawC("ricon." .. pk.rune, pk.x, pk.y - 14 + bob, 0, 0.8, 0.8)
   elseif pk.kind == "orb" then
-    lg.setBlendMode("add") lg.setColor(c[1], c[2], c[3], 0.6) A.drawC("glow", pk.x, pk.y - 20 + bob, 0, 1.3, 1.3) lg.setBlendMode("alpha")
+    lg.setBlendMode("add") lg.setColor(c[1], c[2], c[3], 0.6) A.drawC("pglow", pk.x, pk.y - 20 + bob, 0, 1.7, 1.7) lg.setBlendMode("alpha")
     lg.setColor(1, 1, 1, 1) if pk.icon then A.drawC(pk.icon, pk.x, pk.y - 20 + bob, 0, 0.9, 0.9) end
   elseif pk.kind == "ult" then
-    lg.setBlendMode("add") lg.setColor(c[1], c[2], c[3], 0.8) A.drawC("glow", pk.x, pk.y - 10 + bob, 0, 0.8, 0.8) lg.setBlendMode("alpha")
+    lg.setBlendMode("add") lg.setColor(c[1], c[2], c[3], 0.8) A.drawC("pglow", pk.x, pk.y - 10 + bob, 0, 1.1, 1.1) lg.setBlendMode("alpha")
   else
     local ic = ICON[pk.kind]
     lg.setColor(1, 1, 1, 1)
     A.drawC("shadow", pk.x, pk.y + 4, 0, 0.3, 0.3)
     if ic then A.drawC(ic, pk.x, pk.y - 8 + bob, 0, 0.5, 0.5) end
+  end
+  if (pk.kind == "item" and pk.item.rarity >= 3) or pk.kind == "orb" then      -- orbiting sparkle pixels on rare drops
+    local n = pk.kind == "orb" and 3 or pk.item.rarity - 1
+    lg.setBlendMode("add")
+    for k = 1, n do
+      local a = pk.t * 2.2 + k * 6.283 / n
+      lg.setColor(1, 1, 0.85, 0.9)
+      lg.rectangle("fill", math.floor((pk.x + math.cos(a) * 22) / 2) * 2, math.floor((pk.y - 16 + bob + math.sin(a) * 12) / 2) * 2, 2, 2)
+    end
+    lg.setBlendMode("alpha")
   end
   lg.setColor(1, 1, 1, 1)
 end
